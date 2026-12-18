@@ -36,3 +36,5 @@ Track concrete tasks in [Issues](https://github.com/dnti07/atlas-observatory/iss
 ### Release verification
 
 The [Volume II browser run](https://github.com/dnti07/atlas-observatory/actions/runs/50258677440) passed 15 cases across Chromium, Firefox and WebKit. An additional local check scanned both themes and touch emulation covered all three menu-only economies. Comparing every static JSON endpoint with the internal snapshot reproduced the full non-null count. The first Compose test raced API startup. Compose now polls a real annual series before the geospatial check. Backend and prose-only pushes skip redundant Pages builds. Use workflow dispatch to exercise a Pages workflow change alone.
+
+[The clean-volume rerun](https://github.com/dnti07/atlas-observatory/actions/runs/50259300583) passed the Compose import, API health check and radius query. Added a sequential reader to the full archive and each world, with a labelled slider and direct links to sources. The slider steps through entries, not proportional time. The browser test now checks keyboard navigation to the last entry and singular search results.

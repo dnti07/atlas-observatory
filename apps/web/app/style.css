@@ -856,3 +856,35 @@ button:disabled {
 .trend details select {
   width: auto;
 }
+.reader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22%;
+  align-items: center;
+  gap: 28px 7%;
+  border-block: 1px solid var(--line);
+  padding: 36px 0;
+}
+.reader label {
+  grid-column: 1/-1;
+  font-size: 13px;
+  color: var(--muted);
+}
+.reader input {
+  display: block;
+  margin: 14px 0;
+  width: 100%;
+}
+.reader h3 {
+  margin: 15px 0;
+}
+.reader a {
+  font-size: 14px;
+}
+@media (max-width: 680px) {
+  .reader {
+    grid-template-columns: 100%;
+  }
+  .reader .seal {
+    display: none;
+  }
+}

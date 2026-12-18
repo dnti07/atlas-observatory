@@ -102,7 +102,10 @@ test("Archive, five worlds, model controls and historical data", async ({
   test.setTimeout(90000);
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("./#History", { waitUntil: "networkidle" });
+  await page.getByLabel(/Browse in sequence/).press("End");
+  await expect(page.locator(".reader h3")).toContainText("An infrared window");
   await page.getByRole("searchbox").fill("Baghdad");
+  await expect(page.getByText("1 entry", { exact: true })).toBeVisible();
   await expect(page.locator(".epoch")).toHaveCount(1);
   await page.locator(".epoch").click();
   await expect(page.locator(".event h2")).toHaveText("An arithmetic travels");

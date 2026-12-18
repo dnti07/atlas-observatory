@@ -221,6 +221,7 @@ function Experiment({ id }: { id: number }) {
 }
 export function History({ world = -1 }: { world?: number }) {
   const [query, set] = useState("");
+  const [cursor, move] = useState(0);
   const [filter, select] = useState(world);
   const shown = events
     .map((e, i) => ({ e, i }))
@@ -232,6 +233,7 @@ export function History({ world = -1 }: { world?: number }) {
           .toLowerCase()
           .includes(query.trim().toLowerCase()),
     );
+  const highlight = shown[cursor] || shown[0];
   return (
     <section className="history">
       <small>THE HISTORICAL RECORD</small>
@@ -249,12 +251,18 @@ export function History({ world = -1 }: { world?: number }) {
               aria-label="Search history"
               placeholder="Try Baghdad, India, Apollo or 1969"
               value={query}
-              onChange={(e) => set(e.target.value)}
+              onChange={(e) => {
+                move(0);
+                set(e.target.value);
+              }}
             />
             <select
               aria-label="Filter history"
               value={filter}
-              onChange={(e) => select(+e.target.value)}
+              onChange={(e) => {
+                move(0);
+                select(+e.target.value);
+              }}
             >
               <option value={-1}>All worlds</option>
               {worlds.map((w, i) => (
@@ -266,7 +274,41 @@ export function History({ world = -1 }: { world?: number }) {
           </div>
         </>
       )}
-      <p aria-live="polite">{shown.length} entries</p>
+      {shown.length > 1 && (
+        <section className="reader">
+          <div>
+            <small>
+              PASSAGE {cursor + 1} / {shown.length} &nbsp; · &nbsp;{" "}
+              {worlds[highlight.e[1]].name.toUpperCase()}
+            </small>
+            <h3>
+              {highlight.e[0]} &nbsp;·&nbsp; {highlight.e[2]}
+            </h3>
+            <p>{highlight.e[3]}</p>
+            <a href={"#Event" + highlight.i}>Source and related history ↗</a>
+          </div>
+          <Seal id={highlight.e[1]} phase={cursor * 6} />
+          <label>
+            <span>Browse in sequence · one step per entry</span>
+            <input
+              aria-label="Browse in sequence · one step per entry"
+              aria-valuetext={highlight.e[0] + " " + highlight.e[2]}
+              type="range"
+              min="0"
+              max={shown.length - 1}
+              value={cursor}
+              onChange={(e) => move(+e.target.value)}
+            />
+          </label>
+        </section>
+      )}
+      <p aria-live="polite">
+        {shown.length === 0
+          ? "No entries match. Try another date or subject."
+          : shown.length === 1
+            ? "1 entry"
+            : shown.length + " entries"}
+      </p>
       {shown.map(({ e, i }) => (
         <a className="epoch" key={i} href={"#Event" + i}>
           <small>{e[0]}</small>
