@@ -888,3 +888,648 @@ button:disabled {
     display: none;
   }
 }
+
+.feature15,
+.century,
+.estimates {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 6%;
+  padding: 5% 0;
+  border-top: 1px solid var(--line);
+}
+.feature15 {
+  grid-template-columns: 1fr 28%;
+  background: linear-gradient(118deg, #a4783518, transparent);
+  padding: 5% 8%;
+}
+.feature15 h2,
+.century h1 {
+  color: var(--ink);
+}
+.feature15 img,
+.century img,
+.event figure img {
+  display: block;
+  width: 100%;
+  max-height: 66vh;
+  object-fit: contain;
+}
+.feature15 img {
+  height: clamp(180px, 24vw, 390px);
+}
+.feature15 span,
+.centuryLink {
+  color: var(--gold);
+}
+.centuryLink {
+  display: block;
+  padding: 18px 0;
+  border-block: 1px solid var(--line);
+  margin: 22px 0;
+}
+.century {
+  padding-top: 0;
+  border: none;
+}
+.century p {
+  font-size: 19px;
+}
+.artbook {
+  border-top: 1px solid var(--line);
+  padding: 42px 0;
+}
+.artbook input[type="search"] {
+  margin: 0;
+  max-width: 100%;
+  width: min(400px, 100%);
+}
+.folioRow {
+  display: grid;
+  grid-template-columns: 13% 1fr auto;
+  align-items: center;
+  padding: 24px 0;
+  gap: 4%;
+  border-top: 1px solid var(--line);
+}
+.folioRow h3 {
+  margin: 7px 0 12px;
+  color: var(--ink);
+}
+.folioRow:hover h3 {
+  color: var(--gold);
+}
+.folioRow img {
+  width: 100%;
+  height: 145px;
+  object-fit: contain;
+}
+.folioRow em {
+  font: italic 55px "Instrument Serif";
+  color: var(--gold);
+  text-align: center;
+}
+.folioRow span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.event figure {
+  margin: 32px 0;
+}
+.event figure img {
+  cursor: zoom-in;
+}
+figcaption {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 15px 0;
+  text-align: center;
+}
+.event p.work,
+.event aside p {
+  font:
+    16px/1.75 Inter,
+    sans-serif;
+  color: var(--muted);
+}
+.event aside {
+  border-inline-start: 1px solid var(--gold);
+  padding-left: 24px;
+  margin: 28px 0;
+}
+.estimates {
+  gap: 32px 6%;
+  margin: 38px 0;
+}
+.estimates details {
+  grid-column: 1/-1;
+}
+.estimates select {
+  margin: 8px;
+}
+.numbers {
+  background: var(--panel);
+  padding: 7%;
+}
+.estimate {
+  margin: 20px 0;
+}
+.estimate > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 14px;
+}
+.estimate .axis {
+  height: 7px;
+  margin-top: 9px;
+  background: var(--line);
+  justify-content: flex-start;
+  gap: 0;
+}
+.axis div {
+  background: var(--ice);
+}
+.axis i {
+  background: repeating-linear-gradient(
+    110deg,
+    var(--gold) 0 2px,
+    transparent 2px 5px
+  );
+}
+.numbers p {
+  font-size: 13px;
+}
+@media (max-width: 800px) {
+  .feature15,
+  .century,
+  .estimates {
+    grid-template-columns: 100%;
+    gap: 25px;
+    padding: 32px 0;
+  }
+  .feature15 {
+    padding-inline: 6%;
+  }
+  .feature15 img {
+    height: 245px;
+  }
+  .folioRow {
+    grid-template-columns: 22% 1fr;
+    gap: 5%;
+  }
+  .folioRow h3 {
+    font-size: 29px;
+  }
+  .folioRow > span {
+    display: none;
+  }
+  .folioRow img {
+    height: 110px;
+  }
+  .folioRow em {
+    font-size: 38px;
+  }
+  .estimates select {
+    width: auto;
+  }
+}
+
+/* Objects and illustrated folios */
+.celestial {
+  isolation: isolate;
+}
+.celestial:before {
+  content: "";
+  position: absolute;
+  inset: -4%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 14% 12%, #f8ce8e96 0.65px, transparent 1.1px) 0
+      0/79px 101px,
+    radial-gradient(circle at 68% 63%, #ffffef70 0.65px, transparent 1.1px) 0
+      0/143px 67px;
+  mask-image: radial-gradient(ellipse, #000 60%, transparent 76%);
+}
+.routes {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+.celestial .pulse {
+  display: none;
+}
+.hero .planet canvas {
+  filter: drop-shadow(0 20px 35px #0004);
+}
+.celestial .routes,
+.celestial .bezel {
+  z-index: 1;
+}
+.zoom {
+  z-index: 2;
+}
+.feature15 {
+  grid-template-columns: 1fr 43%;
+  padding: 6%;
+  background:
+    radial-gradient(ellipse at 80% 30%, #ac723934, transparent 60%),
+    linear-gradient(120deg, #95783e11, transparent);
+  overflow: hidden;
+}
+.triptych {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 300px;
+}
+.triptych img {
+  position: absolute;
+  width: 59%;
+  object-fit: cover;
+  object-position: center;
+  height: auto;
+  aspect-ratio: 0.73;
+  border: 1px solid #c5a26988;
+  padding: 4px;
+  background: #211e17;
+  box-shadow: 0 18px 35px #0009;
+}
+.triptych img:first-child {
+  transform: translate(-41%, 3%) rotate(-11deg);
+}
+.triptych img:nth-child(2) {
+  z-index: 2;
+  transform: translateY(-3%);
+}
+.triptych img:last-child {
+  transform: translate(41%, 3%) rotate(11deg);
+}
+.historyLead {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.sundial {
+  position: absolute;
+  z-index: -1;
+  inset: 0 -26% 0 auto;
+  width: 76%;
+  opacity: 0.23;
+  display: flex;
+  align-items: center;
+}
+.engraving {
+  color: var(--gold);
+  width: 100%;
+}
+.entry .engraving {
+  width: clamp(94px, 11vw, 155px);
+  flex-shrink: 0;
+}
+.readerPlate {
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+}
+.salon {
+  display: grid;
+  grid-template-columns: minmax(0, 0.91fr) minmax(0, 1.09fr);
+  gap: 6vw;
+  align-items: center;
+  padding-bottom: 64px;
+}
+.salonCopy h1 {
+  font-size: clamp(74px, 8.8vw, 148px);
+  margin: 36px 0;
+}
+.salonCopy p {
+  font-size: clamp(16px, 1.31vw, 21px);
+  line-height: 1.75;
+  max-width: 37ch;
+  margin-top: 25px;
+}
+.plain,
+.artOpen,
+.film button {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.artOpen {
+  display: block;
+  position: relative;
+  width: 100%;
+  cursor: zoom-in;
+}
+.artOpen span {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: #101113dc;
+  color: #fff;
+  border: 1px solid #fae5bb66;
+  border-radius: 50%;
+}
+.artMount {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  background: #151310;
+  aspect-ratio: 1.28;
+  box-shadow: inset 0 0 0 1px #cfb48150;
+}
+.artMount:after {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  border: 1px solid #dfc58f55;
+  pointer-events: none;
+}
+.artMount .echo {
+  position: absolute;
+  inset: -10%;
+  height: 120%;
+  width: 120%;
+  object-fit: cover;
+  filter: blur(28px);
+  opacity: 0.32;
+  z-index: -1;
+}
+.artFrame {
+  position: absolute;
+  inset: 8%;
+  display: grid;
+  place-items: center;
+}
+.artFrame .artOpen {
+  height: 100%;
+  width: 100%;
+  position: absolute;
+}
+.artFrame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(4px 12px 13px #0009);
+}
+.galleryTitle {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  padding: 21px 0;
+}
+.galleryTitle h3 {
+  font-size: clamp(28px, 2.55vw, 40px);
+  margin: 6px 0;
+}
+.galleryTitle span,
+.museum {
+  font-size: 12px;
+  color: var(--muted);
+}
+.galleryTitle button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  padding: 0;
+  background: none;
+}
+.film {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+.film button {
+  padding: 3px;
+  border: 1px solid transparent;
+  opacity: 0.66;
+}
+.film button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--gold);
+  opacity: 1;
+}
+.film img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.museum {
+  display: block;
+  text-align: center;
+  margin-top: 14px;
+}
+body:has(.glass[open]) {
+  overflow: hidden;
+}
+.glass {
+  background: #100f0e;
+  color: #f4efe4;
+  border: 1px solid #c8ac7470;
+  width: 96vw;
+  max-width: 1800px;
+  max-height: 97dvh;
+  padding: 0;
+  overflow: auto;
+}
+.glass::backdrop {
+  background: #040302de;
+  backdrop-filter: blur(9px);
+}
+.glassTop,
+.glassFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  gap: 14px;
+}
+.glass :is(small, button) {
+  color: #e0c9a2;
+}
+.glass button {
+  background: none;
+  border: 1px solid #776952;
+  font-size: 14px;
+}
+.glassFoot label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.glassFoot input {
+  width: min(30vw, 350px);
+}
+.glassFoot span {
+  color: #ccc4b9;
+  font-size: 14px;
+}
+.magnify {
+  height: 71dvh;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  background: #080909;
+}
+.magnify img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes radiance {
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+  @keyframes emerge {
+    from {
+      opacity: 0.25;
+      transform: translateY(9px) scale(0.987);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes draw {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .celestial .pulse {
+    display: block;
+    animation: radiance 6s linear infinite;
+  }
+  .celestial .bezel {
+    animation: turn 230s linear infinite;
+  }
+  .celestial:hover .bezel {
+    animation-play-state: paused;
+  }
+  .artFrame,
+  .readerPlate,
+  .glass[open],
+  .salonCopy,
+  .event figure,
+  .worldhead,
+  .reader > div {
+    animation: emerge 0.62s cubic-bezier(0.2, 0.75, 0.2, 1);
+  }
+  .magnify[data-dragging="false"] img {
+    transition: transform 0.26s;
+  }
+  .axis > * {
+    transform-origin: left;
+    animation: draw 0.65s ease-out;
+  }
+  .triptych img,
+  .engraving,
+  .folioRow img,
+  .film button,
+  .artOpen span {
+    transition:
+      transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1),
+      opacity 0.4s,
+      border-color 0.4s;
+  }
+  .feature15:hover .triptych img:first-child {
+    transform: translate(-51%, 4%) rotate(-15deg);
+  }
+  .feature15:hover .triptych img:last-child {
+    transform: translate(51%, 4%) rotate(15deg);
+  }
+  .feature15:hover .triptych img:nth-child(2) {
+    transform: translateY(-6%);
+  }
+  .folioRow:hover :is(img, .engraving),
+  .entry:hover .engraving,
+  .artOpen:hover span {
+    transform: scale(1.065);
+  }
+  .worldhead .seal > g:last-of-type {
+    transform-origin: center;
+    animation: turn 100s linear infinite;
+  }
+}
+@media (max-width: 850px) {
+  .salon,
+  .feature15 {
+    grid-template-columns: 100%;
+    gap: 24px;
+  }
+  .salonCopy h1 {
+    font-size: clamp(60px, 13vw, 90px);
+    margin: 22px 0;
+  }
+  .salonCopy p {
+    max-width: 100%;
+  }
+  .triptych {
+    min-height: 0;
+    height: 65vw;
+    max-height: 450px;
+  }
+  .triptych img {
+    height: 86%;
+    width: auto;
+  }
+  .artStage {
+    max-width: 600px;
+    width: 100%;
+    margin: auto;
+  }
+  .glassFoot span {
+    display: none;
+  }
+  .glassFoot,
+  .glassTop {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .glassFoot input {
+    width: 22vw;
+  }
+  .glass button {
+    padding: 10px 13px;
+  }
+  .magnify {
+    height: 64dvh;
+  }
+}
+@media (max-width: 590px) {
+  .entry .engraving {
+    width: 64px;
+  }
+  .entry > small {
+    display: none;
+  }
+  .entry h3 {
+    font-size: 28px;
+  }
+  .salonCopy .row {
+    margin-bottom: 0;
+  }
+  .salonCopy .row a {
+    padding: 14px;
+  }
+  .artMount {
+    aspect-ratio: 1.04;
+  }
+  .galleryTitle small {
+    font-size: 10px;
+  }
+  .galleryTitle {
+    gap: 6px;
+  }
+  .film {
+    gap: 3px;
+  }
+  .film button {
+    padding: 1px;
+  }
+}

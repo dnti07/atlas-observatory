@@ -7,6 +7,8 @@ import { read, Data, Catalog, fmt, base } from "./core";
 import { stories, labels, units } from "./stories";
 
 import { Collection, History, EventPage, World } from "./Worlds";
+import { Century, Population } from "./Century";
+import { Etching } from "./Gallery";
 import { events, worlds } from "./chronicle";
 const pages = [
   "Home",
@@ -44,6 +46,7 @@ export default function Page() {
       const route = location.hash.slice(1);
       navigate(
         pages.includes(route) ||
+          route === "Fifteenth" ||
           worlds.some((w) => w.name === route) ||
           (/^Event[0-9]+$/.test(route) && events[+route.slice(5)]) ||
           /^Story[0-4]$/.test(route)
@@ -137,6 +140,7 @@ export default function Page() {
           onClick={() => setYear(2022)}
         >
           <small>0{i + 1}</small>
+          <Etching variant={i} />
           <div>
             <h3>{title}</h3>
             <p>{question}</p>
@@ -193,7 +197,8 @@ export default function Page() {
               aria-current={
                 path === p ||
                 (world >= 0 && p === "Worlds") ||
-                (eventIndex >= 0 && p === "History") ||
+                ((eventIndex >= 0 || path === "Fifteenth") &&
+                  p === "History") ||
                 (article && p === "Stories")
                   ? "page"
                   : undefined
@@ -261,8 +266,34 @@ export default function Page() {
                 <div className="loading">Loading Earth…</div>
               )}
             </section>
+            <a className="feature15" href="#Fifteenth">
+              <div>
+                <small>SPECIAL COLLECTION &nbsp; / &nbsp; 1401–1500</small>
+                <h2>
+                  Faith, ink and <em>empire.</em>
+                </h2>
+                <p>
+                  Enter the fifteenth century through manuscripts, sacred art
+                  and a merchant’s ledger.
+                </p>
+                <span>Open the reading room ↗</span>
+              </div>
+              <div className="triptych">
+                {[317618, 455250, 453337].map((n) => (
+                  <img
+                    key={n}
+                    src={base + "/folios/" + n + ".jpg"}
+                    loading="lazy"
+                    alt=""
+                  />
+                ))}
+              </div>{" "}
+            </a>
             <Collection />
             <section className="historyLead">
+              <div className="sundial" aria-hidden="true">
+                <Etching variant={0} />
+              </div>
               <small>THE ARCHIVE &nbsp; / &nbsp; 3RD C. BCE — 2021</small>
               <h2>
                 It began with <em>a shadow.</em>
@@ -293,6 +324,7 @@ export default function Page() {
         {path === "Stories" && list}
         {path === "Worlds" && <Collection />}
         {path === "History" && <History />}
+        {path === "Fifteenth" && <Century />}
         {world >= 0 && (
           <World
             id={world}
@@ -469,6 +501,9 @@ export default function Page() {
               <>
                 <small>WORLD DEVELOPMENT INDICATORS</small>
                 <h2>Data library</h2>
+                <a className="centuryLink" href="#Fifteenth">
+                  Historical collection · books and beliefs ↗
+                </a>
                 <input
                   type="search"
                   aria-label="Search indicators"
@@ -492,6 +527,7 @@ export default function Page() {
                       </details>
                     ),
                 )}
+                {!q.trim() && <Population />}
                 {!catalog.indicators.some((m, i) =>
                   (labels[i] + m.name + m.source + m.code)
                     .toLowerCase()
@@ -551,6 +587,16 @@ export default function Page() {
                   <a href={base + "/api/v2/geography.json"}>
                     Inspect the boundary audit ↗
                   </a>
+                </p>
+                <h3>Books, beliefs and historical estimates</h3>
+                <p>
+                  The <a href="#Fifteenth">fifteenth-century collection</a>{" "}
+                  distinguishes religious narratives from the dates of their
+                  surviving witnesses. The archive groups uncertain dates by
+                  period. The historical population chart uses published
+                  reconstructions as compiled by the US Census Bureau. It is
+                  independent of World Development Indicators. No religious
+                  population shares are inferred from objects or manuscripts.
                 </p>
                 <h3>Public data API</h3>
                 <p>

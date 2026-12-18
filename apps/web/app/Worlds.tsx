@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { events, worlds } from "./chronicle";
+import { Plate } from "./Century";
+import { folios } from "./folios";
+import { events, worlds, chronology, firstFolio } from "./chronicle";
+import { base } from "./core";
 import { fmt } from "./core";
 
 export function Seal({ id, phase = 0 }: { id: number; phase?: number }) {
@@ -223,12 +226,20 @@ export function History({ world = -1 }: { world?: number }) {
   const [query, set] = useState("");
   const [cursor, move] = useState(0);
   const [filter, select] = useState(world);
-  const shown = events
-    .map((e, i) => ({ e, i }))
+  const shown = chronology
+    .map((i) => ({ e: events[i], i }))
     .filter(
-      ({ e }) =>
+      ({ e, i }) =>
         (filter < 0 || e[1] === filter) &&
-        [e[0], worlds[e[1]].name, e[2], e[3]]
+        [
+          e[0],
+          worlds[e[1]].name,
+          e[2],
+          e[3],
+          folios[i - firstFolio]?.place,
+          folios[i - firstFolio]?.tradition,
+          folios[i - firstFolio]?.work,
+        ]
           .join(" ")
           .toLowerCase()
           .includes(query.trim().toLowerCase()),
@@ -245,6 +256,9 @@ export function History({ world = -1 }: { world?: number }) {
             selected episodes, with approximate periods for ancient works.
             Related entries are editorial connections.
           </p>
+          <a className="centuryLink" href="#Fifteenth">
+            Special collection · Faith, ink and empire · 1401–1500 ↗
+          </a>
           <div className="row">
             <input
               type="search"
@@ -287,7 +301,21 @@ export function History({ world = -1 }: { world?: number }) {
             <p>{highlight.e[3]}</p>
             <a href={"#Event" + highlight.i}>Source and related history ↗</a>
           </div>
-          <Seal id={highlight.e[1]} phase={cursor * 6} />
+          {folios[highlight.i - firstFolio]?.image ? (
+            <img
+              className="readerPlate"
+              key={highlight.i}
+              src={
+                base +
+                "/folios/" +
+                folios[highlight.i - firstFolio].image +
+                ".jpg"
+              }
+              alt={folios[highlight.i - firstFolio].work}
+            />
+          ) : (
+            <Seal id={highlight.e[1]} phase={cursor * 6} />
+          )}
           <label>
             <span>Browse in sequence · one step per entry</span>
             <input
@@ -321,29 +349,42 @@ export function History({ world = -1 }: { world?: number }) {
 }
 export function EventPage({ index }: { index: number }) {
   const [date, id, title, text, url, related] = events[index];
+  const position = chronology.indexOf(index),
+    prevId = chronology[position - 1],
+    nextId = chronology[position + 1],
+    folio = folios[index - firstFolio];
   const next = events.findIndex((e) => e[2] === related);
   return (
     <article className="event">
-      <a href="#History">← Full history</a>
+      {folio ? (
+        <a href="#Fifteenth">← Fifteenth-century collection</a>
+      ) : (
+        <a href="#History">← Full history</a>
+      )}
       <div className="row">
         <small>
           {worlds[id].name.toUpperCase()} &nbsp; / &nbsp; {date}
         </small>
       </div>
-      <Seal id={id} />
+      {!folio && <Seal id={id} />}
       <h2>{title}</h2>
+      {folio && <Plate folio={folio} />}
       <p>{text}</p>
+      {folio && (
+        <aside>
+          <small>READING THE SOURCE</small>
+          <p>{folio.caution}</p>
+        </aside>
+      )}
       <a href={url}>Source · {new URL(url).hostname.replace("www.", "")} ↗</a>
       <div className="row">
         <a href={"#" + worlds[id].name}>Explore {worlds[id].name}</a>
         <a href={"#Event" + next}>Related · {related} ↗</a>
       </div>
       <div className="row">
-        {index > 0 && (
-          <a href={"#Event" + (index - 1)}>← {events[index - 1][2]}</a>
-        )}
-        {index < events.length - 1 && (
-          <a href={"#Event" + (index + 1)}>{events[index + 1][2]} →</a>
+        {position > 0 && <a href={"#Event" + prevId}>← {events[prevId][2]}</a>}
+        {position < chronology.length - 1 && (
+          <a href={"#Event" + nextId}>{events[nextId][2]} →</a>
         )}
       </div>
     </article>

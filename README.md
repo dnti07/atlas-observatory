@@ -9,11 +9,21 @@
 [![Web tests and Pages](https://github.com/dnti07/atlas-observatory/actions/workflows/pages.yml/badge.svg)](https://github.com/dnti07/atlas-observatory/actions/workflows/pages.yml)
 [![Research integrity](https://github.com/dnti07/atlas-observatory/actions/workflows/research.yml/badge.svg)](https://github.com/dnti07/atlas-observatory/actions/workflows/research.yml)
 
+## Faith, ink and empire · 1401–1500
+
+[![A Qur’an page with Arabic and Persian text in the ATLAS reading room](docs/reading-room.jpg)](https://dnti07.github.io/atlas-observatory/#Fifteenth)
+
+[Enter the reading room](https://dnti07.github.io/atlas-observatory/#Fifteenth) to examine eight works from The Metropolitan Museum of Art, browse 18 readings by subject and follow each record to its source. Dates retain the uncertainty of catalogue descriptions. Some works span the century boundary. The collection explores nine religious traditions alongside trade, writing and mapmaking.
+
+[Download historical world population estimates](https://dnti07.github.io/atlas-observatory/historical.json) for 20 benchmark years from 1000 to 1950. The [US Census Bureau compilation](https://www.census.gov/data/tables/time-series/demo/international-programs/historical-est-worldpop.html) preserves disagreements between authors. There are no religious population shares in this series.
+
+The eight local photographs come from [The Met Open Access](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access) under CC0. Each JPEG filename is the object number. [Collection records](apps/web/app/folios.ts) give individual links, attribution and dating notes.
+
 ## Volume II · The historical collection
 
 [![The five engraved world emblems](docs/worlds.jpg)](https://dnti07.github.io/atlas-observatory/#Worlds)
 
-Begin with [a shadow in Alexandria](https://dnti07.github.io/atlas-observatory/#Event0), travel to [Aryabhata’s moving sky](https://dnti07.github.io/atlas-observatory/#Event1), or search [29 historical entries](https://dnti07.github.io/atlas-observatory/#History) through 2021. Each reading has a source and a related passage.
+Begin with [a shadow in Alexandria](https://dnti07.github.io/atlas-observatory/#Event0), travel to [Aryabhata’s moving sky](https://dnti07.github.io/atlas-observatory/#Event1), or search [47 historical entries](https://dnti07.github.io/atlas-observatory/#History) through 2021. Each reading has a source and a related passage.
 
 | World | Interactive study |
 | --- | --- |

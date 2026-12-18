@@ -44,3 +44,26 @@ it("calculates each model in its stated units", () => {
   expect(result(3, 9)).toBe("1001");
   expect(result(4, 6)).toBe("3,500 nm");
 });
+
+import { chronology, firstFolio } from "./app/chronicle";
+import { folios } from "./app/folios";
+import benchmarks from "./public/historical.json";
+it("preserves existing links and indexes every folio once", () => {
+  expect(firstFolio).toBe(29);
+  expect(chronology.slice().sort((a, b) => a - b)).toEqual(
+    events.map((_, i) => i),
+  );
+  expect(folios.filter((f) => f.image)).toHaveLength(8);
+  expect(events[30][2]).toBe("Two languages on one page");
+});
+it("keeps population reconstructions separate by source", () => {
+  const years = benchmarks.estimates;
+  expect(Object.keys(years)).toHaveLength(20);
+  expect(years["1500"]["Durand (1974)"]).toEqual([440, 540]);
+  for (const year of Object.values(years))
+    for (const values of Object.values(year)) {
+      expect(values.length).toBeLessThanOrEqual(2);
+      expect(values[0]).toBeGreaterThan(0);
+      expect(values.at(-1)).toBeGreaterThanOrEqual(values[0]);
+    }
+});

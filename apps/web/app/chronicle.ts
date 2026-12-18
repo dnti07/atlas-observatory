@@ -293,3 +293,24 @@ export const events: Entry[] = [
     "Four lights by Jupiter",
   ],
 ];
+
+// Existing bookmarks use the original array offsets. Keep them stable even
+// when an earlier period is inserted in the reader's chronological sequence.
+import { folios } from "./folios";
+export const firstFolio = events.length;
+events.push(
+  ...folios.map<Entry>((f) => [
+    f.date,
+    f.world,
+    f.title,
+    f.body,
+    f.url,
+    f.related,
+  ]),
+);
+const old = Array.from({ length: firstFolio }, (_, i) => i);
+export const chronology = [
+  ...old.slice(0, 4),
+  ...folios.map((_, i) => firstFolio + i),
+  ...old.slice(4),
+];

@@ -105,51 +105,28 @@ export default function Globe({
     shade.addColorStop(1, "#f1d9a6bb");
     ctx.fillStyle = shade;
     ctx.fillRect(0, 0, 700, 700);
-    if (hero) {
-      const cities = [
-        [77, 28],
-        [0, 51],
-        [139, 35],
-        [31, 30],
-        [103, 1],
-        [36, -1],
-        [46, 24],
-        [116, 40],
-        [2, 48],
-        [90, 23],
-        [29, 41],
-        [18, -34],
-        [73, 19],
-        [55, 25],
-        [-74, 41],
-      ];
-      const visible = cities
-        .filter((c) => geoDistance(c as [number, number], [lon, lat]) < 1.5)
-        .map((c) => projection(c as [number, number])!);
-      visible.forEach(([x, y], i) => {
-        const [u, v] = visible[(i + 3) % visible.length];
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.quadraticCurveTo(
-          (x + u) / 2,
-          (y + v) / 2 - Math.hypot(x - u, y - v) * 0.32,
-          u,
-          v,
-        );
-        ctx.strokeStyle = "#ffefcda6";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(x, y, 3, 0, 7);
-        ctx.shadowColor = "#ffd388";
-        ctx.shadowBlur = 12;
-        ctx.fillStyle = "#fff0bb";
-        ctx.fill();
-        ctx.shadowBlur = 0;
-      });
-    }
     ctx.restore();
   }, [land, lon, lat, zoom, year, data, hover, active, hero]);
+  const cities = [
+    [77, 28],
+    [0, 51],
+    [139, 35],
+    [31, 30],
+    [103, 1],
+    [36, -1],
+    [46, 24],
+    [116, 40],
+    [2, 48],
+    [90, 23],
+    [29, 41],
+    [18, -34],
+    [73, 19],
+    [55, 25],
+    [-74, 41],
+  ];
+  const visible = cities
+    .filter((c) => geoDistance(c as [number, number], [lon, lat]) < 1.5)
+    .map((c) => projection(c as [number, number])!);
   function hit(e: React.PointerEvent) {
     const box = e.currentTarget.getBoundingClientRect(),
       p: [number, number] = [
@@ -164,7 +141,7 @@ export default function Globe({
     return catalog.countries[id] ? id : "";
   }
   return (
-    <div className="planet">
+    <div className={hero ? "planet celestial" : "planet"}>
       {hero && (
         <svg
           viewBox="-350 -350 700 700"
@@ -188,6 +165,56 @@ export default function Globe({
               }
             />
           ))}
+        </svg>
+      )}
+      {hero && land && (
+        <svg
+          className="routes"
+          aria-hidden="true"
+          viewBox="0 0 700 700"
+          fill="none"
+        >
+          <defs>
+            <clipPath id="edge">
+              <circle cx="350" cy="350" r={316 * zoom} />
+            </clipPath>
+          </defs>
+          <g clipPath="url(#edge)">
+            {visible.map(([x, y], i) => {
+              const [u, v] = visible[(i + 3) % visible.length];
+              const d = [
+                "M",
+                x,
+                y,
+                "Q",
+                (x + u) / 2,
+                (y + v) / 2 - Math.hypot(x - u, y - v) * 0.32,
+                u,
+                v,
+              ].join(" ");
+              return (
+                <g key={i}>
+                  <path
+                    d={d}
+                    stroke="#fff1c6"
+                    opacity=".58"
+                    strokeWidth="1.2"
+                  />
+                  <path
+                    className="pulse"
+                    d={d}
+                    stroke="#fff7da"
+                    pathLength="100"
+                    strokeDasharray="4 96"
+                    strokeWidth="2"
+                    style={{ animationDelay: -i * 0.81 + "s" }}
+                  />
+                  <circle cx={x} cy={y} r="7" fill="#f9d38b" opacity=".26" />
+                  <circle cx={x} cy={y} r="3" fill="#fff4bd" />
+                </g>
+              );
+            })}
+          </g>
         </svg>
       )}
       <canvas

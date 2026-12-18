@@ -162,3 +162,43 @@ test("Keyboard globe, annual playback, endpoints and menu-only territories", asy
     "2025 minus 2000",
   );
 });
+
+test("Fifteenth-century gallery, magnifier, religion and estimates", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 860 });
+  await page.goto("./#Fifteenth", { waitUntil: "networkidle" });
+  const list = page.locator(".folioRow");
+  await expect(list).toHaveCount(18);
+  const title = page.locator(".salon h3");
+  await page.getByLabel("Next artwork").click();
+  await expect(title).not.toHaveText("Two languages on one page");
+  await page.getByLabel("Previous artwork").click();
+  await expect(title).toHaveText("Two languages on one page");
+  await page.locator(".artOpen").click();
+  await expect(page.locator("dialog")).toBeVisible();
+  await page.locator("dialog input").press("End");
+  await expect(page.locator("dialog output")).toHaveText("400%");
+  await page.getByRole("button", { name: /Close/ }).click();
+  await expect(page.locator("dialog")).not.toBeVisible();
+  await expect(page.locator(".numbers h3")).toHaveText("425–540 million");
+  await page.getByLabel("Benchmark year").selectOption("1400");
+  await expect(page.locator(".numbers h3")).toHaveText("350–374 million");
+  await page
+    .getByLabel("Tradition or subject")
+    .selectOption({ label: "Islam" });
+  await expect(list).toHaveCount(2);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  const issues = (await new AxeBuilder({ page }).analyze()).violations.filter(
+    (v) => ["serious", "critical"].includes(v.impact || ""),
+  );
+  expect(issues.map((v) => [v.id, v.nodes[0].target])).toEqual([]);
+  await list.first().click();
+  await expect(page.locator(".event h2")).toHaveText(
+    "Two languages on one page",
+  );
+});

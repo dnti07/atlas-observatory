@@ -8,7 +8,7 @@ export const metadata = {
   openGraph: {
     title: "ATLAS — The World, Explained.",
     description:
-      "Five worlds, 29 historical encounters and six decades of global change.",
+      "Five worlds, 47 historical encounters and six decades of global change.",
     images: ["https://dnti07.github.io/atlas-observatory/connected-world.jpg"],
   },
   twitter: { card: "summary_large_image" },
