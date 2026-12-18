@@ -48,7 +48,10 @@ export default function Trend({
       <div className="row">
         {ids.map((c, i) => (
           <div key={c} style={{ color: colors[i] }}>
-            <span>{catalog.countries[c].name}</span>
+            <span>
+              <i aria-hidden="true" className={"sample s" + i} />
+              {catalog.countries[c].name}
+            </span>
             <strong>{fmt(data[c]?.[year - 1990])}</strong>
           </div>
         ))}
@@ -99,6 +102,7 @@ export default function Trend({
                           x2={x(i)}
                           y2={y(v)}
                           strokeWidth="2"
+                          strokeDasharray={[undefined, "7 4", "2 4"][j]}
                         />
                       )}
                       <circle cx={x(i)} cy={y(v)} r={year === i + 1990 ? 5 : 2}>

@@ -10,3 +10,4 @@ test-results/
 playwright-report/
 apps/web/public/world.json
 apps/web/next-env.d.ts
+.venv/

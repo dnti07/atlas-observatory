@@ -53,3 +53,28 @@ def test_spatial():
         assert r.status_code == 503
     else:
         assert "IND" in r.json()
+
+
+def test_editorial_landmarks():
+    """Require an editorial review when upstream revisions change quoted numbers."""
+    internet, power, life, research, urban = [
+        load(m) for m in catalog["indicators"][:5]
+    ]
+    assert [round(internet["JPN"][i] - internet["BRA"][i], 1) for i in (10, 32)] == [
+        27.1,
+        4.4,
+    ]
+    assert [power["IND"][i] for i in (10, 32)] == [60.3, 99.2]
+    assert [round(life["BRA"][i], 1) for i in (29, 31)] == [75.8, 73.0]
+    assert (
+        next(
+            i
+            for i, (k, j) in enumerate(zip(research["KOR"], research["JPN"]), 1990)
+            if k is not None and j is not None and k > j
+        )
+        == 2010
+    )
+    assert (
+        next(i for i, v in enumerate(urban["WLD"], 1990) if v is not None and v > 50)
+        == 2007
+    )

@@ -456,3 +456,33 @@ td {
     transition: none;
   }
 }
+.sample {
+  display: inline-block;
+  width: 25px;
+  border-top: 2px solid;
+  vertical-align: middle;
+  margin-right: 7px;
+}
+.s1 {
+  border-top-style: dashed;
+}
+.s2 {
+  border-top-style: dotted;
+}
+@media (prefers-reduced-motion: no-preference) {
+  main > article:first-child,
+  .list,
+  .hero > div:first-child {
+    animation: reveal 0.45s ease-out;
+  }
+  @keyframes reveal {
+    from {
+      transform: translateY(9px);
+      opacity: 0.65;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+}
