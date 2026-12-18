@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import Globe from "./Globe";
 import Trend from "./Trend";
 import Source from "./Source";
@@ -31,6 +31,11 @@ export default function Page() {
   const [ids, choose] = useState(["IND", "BRA"]);
   const [index, layer] = useState(0);
   const [q, search] = useState("");
+  // Focus before paint so a delayed callback cannot steal the first keystroke.
+  useLayoutEffect(() => {
+    document.querySelector("main")?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [path]);
   useEffect(() => {
     try {
       theme(localStorage.getItem("atlas-theme") === "light");
@@ -51,10 +56,6 @@ export default function Page() {
         route.startsWith("Story")
       )
         loadFull(true);
-      requestAnimationFrame(() => {
-        document.querySelector("main")?.focus({ preventScroll: true });
-        window.scrollTo(0, 0);
-      });
       search("");
     };
     sync();
