@@ -47,7 +47,7 @@ Set POSTGRES_PASSWORD to a fresh, long alphanumeric secret in the shell. The dat
 ```sh
 docker compose up -d --wait db
 docker compose run --rm --build ingest
-docker compose up -d --build api
+docker compose up -d --wait --build api
 curl --fail 'http://127.0.0.1:8000/v1/capitals?lon=77.2&lat=28.6&km=100'
 ```
 

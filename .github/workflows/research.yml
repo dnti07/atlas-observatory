@@ -37,6 +37,7 @@ jobs:
         run: |
           docker compose up -d --wait db
           docker compose run --rm --build ingest
-          docker compose up -d --build api
+          trap 'docker compose logs api db --tail 25' ERR
+          docker compose up -d --wait --build api
           curl --retry 15 --retry-connrefused --retry-delay 2 -fsS 'http://127.0.0.1:8000/v1/capitals?lon=77.2&lat=28.6&km=100' | grep IND
           docker compose down --volumes

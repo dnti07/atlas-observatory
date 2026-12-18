@@ -32,3 +32,7 @@
 ## Public roadmap
 
 Track concrete tasks in [Issues](https://github.com/dnti07/atlas-observatory/issues). First improve geography coverage, accessibility and upstream revision reports. Then extend Earth, Infrastructure and Humanity through carefully licensed datasets. Intelligence and Discovery will need separately sourced computing and scientific timelines. No dates are committed.
+
+### Release verification
+
+The [Volume II browser run](https://github.com/dnti07/atlas-observatory/actions/runs/50258677440) passed 15 cases across Chromium, Firefox and WebKit. An additional local check scanned both themes and touch emulation covered all three menu-only economies. Comparing every static JSON endpoint with the internal snapshot reproduced the full non-null count. The first Compose test raced API startup. Compose now polls a real annual series before the geospatial check. Backend and prose-only pushes skip redundant Pages builds. Use workflow dispatch to exercise a Pages workflow change alone.
