@@ -1,0 +1,9 @@
+**
+!apps/
+!apps/api/
+!apps/api/**
+!apps/web/
+!apps/web/public/
+!apps/web/public/data/
+!apps/web/public/data/**
+**/__pycache__/

@@ -1,28 +1,36 @@
 """Rebuild the public, annual WDI extract. Run from repository root."""
 
+import csv
+import hashlib
+import io
+import json
+import math
+import subprocess
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-import hashlib, json, math, subprocess, csv, io, zipfile
 
 OUT = Path("apps/web/public/data")
 BASE = "https://api.worldbank.org/v2/"
-CODES = """IT.NET.USER.ZS
-EG.ELC.ACCS.ZS
-SP.DYN.LE00.IN
-GB.XPD.RSDV.GD.ZS
-SP.URB.TOTL.IN.ZS
-SP.POP.TOTL
-SE.ADT.LITR.ZS
-IT.CEL.SETS.P2
-IT.NET.BBND.P2
-EG.ELC.ACCS.RU.ZS
-EG.ELC.ACCS.UR.ZS
-SP.RUR.TOTL
-SH.DYN.MORT
-SP.DYN.TFRT.IN
-SE.SEC.ENRR
-AG.LND.TOTL.K2""".split()
+CODES = [
+    "IT.NET.USER.ZS",
+    "EG.ELC.ACCS.ZS",
+    "SP.DYN.LE00.IN",
+    "GB.XPD.RSDV.GD.ZS",
+    "SP.URB.TOTL.IN.ZS",
+    "SP.POP.TOTL",
+    "SE.ADT.LITR.ZS",
+    "IT.CEL.SETS.P2",
+    "IT.NET.BBND.P2",
+    "EG.ELC.ACCS.RU.ZS",
+    "EG.ELC.ACCS.UR.ZS",
+    "SP.RUR.TOTL",
+    "SH.DYN.MORT",
+    "SP.DYN.TFRT.IN",
+    "SE.SEC.ENRR",
+    "AG.LND.TOTL.K2",
+]
 
 
 def get(path):
@@ -143,7 +151,7 @@ def main():
         )
     files["index.json"] = json.dumps(
         dict(
-            retrieved=datetime.now(timezone.utc).date().isoformat(),
+            retrieved=datetime.now(UTC).date().isoformat(),
             countries=countries,
             indicators=manifest,
         ),
