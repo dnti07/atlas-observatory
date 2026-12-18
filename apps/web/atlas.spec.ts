@@ -428,7 +428,36 @@ for (const view of ["Visuals", "Rankings", "Ages"]) {
       ]);
       await page.getByLabel("Second place").selectOption("WLD");
       await expect(page.locator(".dialFace strong").last()).toHaveText("10.4%");
-      await page.getByLabel("Switch theme").click();
+      // Catch a transient low-contrast frame as well as the settled palette.
+      const tab = page.locator('.vizTabs a[href="#Visuals"]');
+      const ratios = await tab.evaluate(async (el) => {
+        const luminance = (rgb: string) =>
+          rgb
+            .match(/[0-9.]+/g)!
+            .slice(0, 3)
+            .map((channel) => Number(channel) / 255)
+            .map((v) =>
+              v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4,
+            )
+            .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const toggle = document.querySelector<HTMLButtonElement>(
+          '[aria-label="Switch theme"]',
+        )!;
+        const checks: number[] = [];
+        for (let step = 0; step < 3; step++) {
+          toggle.click();
+          for (let i = 0; i < 16; i++) {
+            await new Promise(requestAnimationFrame);
+            const style = getComputedStyle(el);
+            const fg = luminance(style.color),
+              bg = luminance(style.backgroundColor);
+            checks.push((Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05));
+          }
+        }
+        return checks;
+      });
+      expect(Math.min(...ratios)).toBeGreaterThanOrEqual(4.5);
+      await expect(page.locator(".site")).toHaveClass(/light/);
     }
     await fits();
     const issues = (await new AxeBuilder({ page }).analyze()).violations.filter(

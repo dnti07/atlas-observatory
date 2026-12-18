@@ -77,18 +77,22 @@ Local checks passed for nine unit tests and nine Chromium scenarios, including a
 
 ### Resource use
 
-Local Chromium at 1440 × 900, measured on a new browser page for each route with the procedure above. These counts describe decoded resources, excluding HTML. The comparison is with the preceding time-lapse release. The extra 37,407 bytes on Home include the larger manifest. The new chart module loads only when requested.
+Local Chromium at 1440 × 900, measured on a new browser page for each route with the procedure above. These counts describe decoded resources, excluding HTML. The comparison is with the preceding time-lapse release. The extra 37,373 bytes on Home include the larger manifest. The new chart module loads only when requested.
 
 | Route | Decoded bytes | Indicator files | Country profiles |
 | --- | ---: | ---: | ---: |
-| Home | 1,778,310 | 1 | 0 |
-| Lifespan story | 936,410 | 1 | 0 |
-| Time lapse | 960,676 | 1 | 0 |
-| Relationships | 1,168,565 | 2 | 0 |
-| Rankings | 924,205 | 1 | 0 |
-| Age structure | 893,333 | 0 | 2 |
-| Country explorer | 1,813,436 | 1 | 1 |
+| Home | 1,778,276 | 1 | 0 |
+| Lifespan story | 936,376 | 1 | 0 |
+| Time lapse | 960,642 | 1 | 0 |
+| Relationships | 1,168,531 | 2 | 0 |
+| Rankings | 924,171 | 1 | 0 |
+| Age structure | 893,299 | 0 | 2 |
+| Country explorer | 1,813,402 | 1 | 1 |
 
 ### Open checks
 
 The 24 R&D shares above 100% remain unresolved. Check the next WDI download against the archived series for Venezuela and World for 2005–2016 before changing the display rule. Continue physical-device and screen-reader evaluation, particularly selection in dense groups of dots. The place menu and the table offer alternatives to pointing. The Python test client also reports an upstream deprecation warning for httpx. Recheck client compatibility during the next dependency update.
+
+### Theme accessibility follow-up
+
+The [initial browser run](https://github.com/dnti07/atlas-observatory/actions/runs/50388312618) detected a short contrast loss when changing themes. The foreground and background crossed in brightness as they faded. Reproduced the transition locally at a minimum sampled contrast of 1.43 to 1. Updated style.css so both colours change immediately while the chart geometry and interaction effects retain their motion. The light theme now measured 6.5 to 1 for the affected tab. atlas.spec.ts samples 48 frames across three switches in addition to the axe scan. All three visual studies passed the targeted Chromium rerun. The table above reflects the corrected build.
