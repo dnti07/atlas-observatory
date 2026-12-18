@@ -9,11 +9,22 @@
 [![Web tests and Pages](https://github.com/dnti07/atlas-observatory/actions/workflows/pages.yml/badge.svg)](https://github.com/dnti07/atlas-observatory/actions/workflows/pages.yml)
 [![Research integrity](https://github.com/dnti07/atlas-observatory/actions/workflows/research.yml/badge.svg)](https://github.com/dnti07/atlas-observatory/actions/workflows/research.yml)
 
+## Visual studies
+
+[![GDP per person and life expectancy in 2022. The gold trail follows India through time.](docs/visuals.jpg)](https://dnti07.github.io/atlas-observatory/#Visuals)
+
+| Study | Try it |
+| --- | --- |
+| [Relationships](https://dnti07.github.io/atlas-observatory/#Visuals) | Pair drinking water with sanitation. Select South Asia, follow India and play from 2000. Open the table to check the individual observations. |
+| [Rankings](https://dnti07.github.io/atlas-observatory/#Rankings) | Watch airline traffic change from 2019 to 2020. Read the reporting count as well as the rank. The World aggregate is excluded. |
+| [Age structure](https://dnti07.github.io/atlas-observatory/#Ages) | Move India and Japan from 1960 to 2025. Each dial shows the shares aged 0–14, 15–64 and 65 or above. |
+| [Country profiles](https://dnti07.github.io/atlas-observatory/#Explore) | Move the gold marker across 32 miniature histories. Select a series to open its globe layer, full chart and source. |
+
 ## A world in motion
 
 [![ATLAS time lapse showing national internet use in 2022, with India selected](docs/motion.jpg)](https://dnti07.github.io/atlas-observatory/#Motion)
 
-[Play the maps](https://dnti07.github.io/atlas-observatory/#Motion) to see how the geography of internet use, electricity access and urbanisation changes over time. Start with India in 1990. Move the internet map forward one year. The reading changes from zero to missing. Each dot samples land and carries a national value. Choose any of the 217 economies from the menu, including places smaller than a dot.
+[Play the maps](https://dnti07.github.io/atlas-observatory/#Motion) to see how 15 percentage measures change over time, including internet use, electricity access, forest cover and immunisation. Start with India in 1990. Move the internet map forward one year. The reading changes from zero to missing. Each dot samples land and carries a national value. Choose any of the 217 economies from the menu, including places smaller than a dot.
 
 In [Worlds](https://dnti07.github.io/atlas-observatory/#Worlds), choose **Run model** to follow the geometry of an Earth measurement, a pulse crossing the seabed, survival in a hypothetical cohort, a binary counter or the stretching of a light wave. Select **Play gallery** in the reading room for a single tour of the eight museum images. The header pause control stops playback and remembers the animation preference.
 
@@ -56,8 +67,14 @@ Start with [India in the country explorer](https://dnti07.github.io/atlas-observ
 | [The Changing Human Lifespan](https://dnti07.github.io/atlas-observatory/#Story2) | What happens when mortality risks change? | SP.DYN.LE00.IN |
 | [The Geography of Knowledge](https://dnti07.github.io/atlas-observatory/#Story3) | How does research intensity compare? | GB.XPD.RSDV.GD.ZS |
 | [The Urban Century](https://dnti07.github.io/atlas-observatory/#Story4) | When did the urban share pass halfway? | SP.URB.TOTL.IN.ZS |
+| [A different age](https://dnti07.github.io/atlas-observatory/#Story5) | How does the balance of generations change? | SP.POP.65UP.TO.ZS |
+| [The walk for water](https://dnti07.github.io/atlas-observatory/#Story6) | How far from home can basic drinking water be? | SH.H2O.BASW.ZS |
+| [A sky gone quiet](https://dnti07.github.io/atlas-observatory/#Story7) | Did every air network recover at the same pace? | IS.AIR.PSGR |
+| [Who gets counted in science?](https://dnti07.github.io/atlas-observatory/#Story8) | What does a fractional publication count mean? | IP.JRN.ARTC.SC |
 
-The 18 December 2026 extract contains **148,238 non-null observations** across 16 series, 217 economies and the published World aggregate. The 1960–2025 window includes gaps. Individual series have different coverage. [Inspect the manifest](apps/web/public/data/index.json) for definitions, limitations, publishers, dates, source downloads and SHA-256 checksums.
+The 18 December 2026 extract contains **278,250 non-null observations** across 32 series, 217 economies and the published World aggregate. The 1960–2025 window includes gaps. Individual series have different coverage. [Inspect the manifest](apps/web/public/data/index.json) for definitions, limitations, publishers, dates, source downloads and SHA-256 checksums.
+
+**Data advisory** — The [WDI research spending file](https://api.worldbank.org/v2/en/indicator/GB.XPD.RSDV.GD.ZS?downloadformat=csv) in this extract reports values above 100% of GDP for Venezuela and World in 2005–2016. ATLAS withholds these 24 observations from visual analysis, leaving 278,226 unflagged readings. CSV and JSON retain the published values. See the [display rules](apps/web/app/quality.ts) and [review tests](tests/test_release.py).
 
 ### Public JSON
 

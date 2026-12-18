@@ -201,7 +201,12 @@ export default function Trend({
       </details>
       <details>
         <summary>Annual values · full precision</summary>
-        <div className="scroll">
+        <div
+          className="scroll"
+          tabIndex={0}
+          role="region"
+          aria-label="Values by year"
+        >
           <table>
             <thead>
               <tr>

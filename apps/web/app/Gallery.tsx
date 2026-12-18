@@ -275,7 +275,49 @@ export function Etching({ variant = 0 }: { variant?: number }) {
       <circle cx="90" cy="60" r="55" strokeDasharray="1 4" />
       {Array.from({ length: 18 }, (_, i) => {
         const d = i - 8.5;
-        switch (variant % 5) {
+        switch (variant) {
+          case 5:
+            return (
+              <circle
+                key={i}
+                cx="90"
+                cy="60"
+                r={7 + i * 2.36}
+                strokeDasharray={2 + i * 0.35 + " 2"}
+              />
+            );
+          case 6:
+            return (
+              <path
+                key={i}
+                d={
+                  "M18 " +
+                  (86 - d * 1.8) +
+                  "C64 " +
+                  (125 - d * 5) +
+                  " 110 " +
+                  d * 4 +
+                  " 162 " +
+                  (29 + d * 2)
+                }
+              />
+            );
+          case 7:
+            return (
+              <path key={i} d={"M22 83Q90 " + (-58 + i * 6) + " 158 83"} />
+            );
+          case 8:
+            return (
+              <rect
+                key={i}
+                x="55"
+                y="25"
+                width="70"
+                height="70"
+                transform={"rotate(" + i * 5 + " 90 60)"}
+              />
+            );
+
           case 0:
             return (
               <ellipse

@@ -2,11 +2,11 @@
 
 Release question — How is the world connected, and what systems support modern civilisation?
 
-A visitor must be able to select an economy from a spherical map or keyboard list, inspect an annual observation, compare the same measure across economies, trace it to its producer and export it. Five guided readings use exactly the same data and controls. No login, analytics, runtime API keys or interpolation. Future worlds and live telemetry are outside this release.
+A visitor must be able to select an economy from a spherical map or keyboard list, inspect an annual observation, compare the same measure across economies, trace it to its producer and export it. Nine guided readings use exactly the same data and controls. No login, analytics, runtime API keys or interpolation. Future worlds and live telemetry are outside this release.
 
 Publish one versioned, validated WDI extract with a Next static export. GitHub Pages can serve the complete experience during upstream outages. D3 spherical rotation and clipping provide geographic picking without a GPU dependency. SVG keeps historical marks inspectable. The optional FastAPI research service reads the same snapshot, with PostGIS for persisted spatial queries. No second client datastore, tile server or paid account required.
 
-Acceptance gates include null/zero distinction, source IDs and coverage, identical comparison years, mobile navigation, browser interaction, keyboard alternatives and source downloads. Revisions require a new manifest and review of the five narratives. Never refresh during page load.
+Acceptance gates include null/zero distinction, source IDs and coverage, identical comparison years, mobile navigation, browser interaction, keyboard alternatives and source downloads. Revisions require a new manifest and review of the narratives. Never refresh during page load.
 
 ## ADR 002 · Long history and public data
 
@@ -25,3 +25,15 @@ The flat map uses the Natural Earth I projection. During the build, dot-map.cjs 
 The release uses SVG, Canvas and CSS with the existing D3 stack. There are no additional runtime packages. The map and model illustrations are separate chunks. Resource reads are shared by immutable release path for the life of the tab, with failed requests evicted. The indicator and profile hooks invalidate the previous view immediately on a key change. The homepage defers artwork until the preview reaches the viewport.
 
 Playback is opt-in. Hiding the tab or pressing the header pause control stops running players. Reduced motion removes decorative movement and smooth camera shifts. Manual playback and direct slider input remain available. The stored motion preference contains no personal identifiers.
+
+## ADR 004 · Visual studies and integrity
+
+The shared catalogue now covers 32 indicators. The ingest pipeline appends to the established order so the first 16 numeric IDs remain stable. An earlier or reordered manifest cannot replace a same-day database release. The site uses the manifest digest as a cache key for indicator and profile requests. A new deployment can therefore distinguish its catalogue from the old one even when the retrieval date is unchanged.
+
+Visuals.tsx loads on demand. Relationships reads two indicator files, Rankings reads one, and Age structure reads two country profiles. Sparkline.tsx reuses the selected country's annual profile. No new runtime dependency or external chart service is required.
+
+- Relationships pairs by economy and year. The domain covers the intersection of series publication windows and stays fixed as the slider moves. GDP per person can use a base-ten logarithmic axis. No extrapolation or interpolation fills a missing observation. The highlighted trail breaks at gaps.
+- Rankings uses unrounded values, excludes World and assigns competition ranks. The economy code resolves the order of tied rows at the ten-row cutoff. The full table includes the remaining economies and shows gaps. The scale uses the maximum across years within the chosen region.
+- Age structure divides the complete circle by the sum of the three published shares to absorb rounding. Labels show the underlying shares. Missing groups suppress the arcs. Tests verify all 14,388 triplets within 0.001 percentage points of 100.
+- Annual data is always the analytical unit. Transitions connect displayed frames only. Region labels follow the current World Bank directory throughout the series. A changing set of reporting economies can change a rank.
+- quality.ts masks the 24 flagged observations in GB.XPD.RSDV.GD.ZS for VEN and WLD during 2005–2016. It leaves raw files, API values and CSV exports unchanged. The release test enumerates every observation above 100 in the source and checks the precise set. A refresh that changes this set requires a new review of the rule, editorial copy and tests.

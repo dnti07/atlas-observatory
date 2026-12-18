@@ -1,13 +1,19 @@
 import { usePause } from "./MotionControl";
 import { useEffect, useMemo, useState } from "react";
 import { type Catalog, type Data, fmt } from "./core";
-import { labels, limits } from "./stories";
+import {
+  labels,
+  limits,
+  mapLayers as layers,
+  storyMetrics,
+  units,
+} from "./stories";
 import Source from "./Source";
 import { useResource } from "./resources";
 import "./motionMap.css";
 
 type Plate = { frame: string; grid: string; points: Record<string, number[]> };
-const layers = [0, 1, 4];
+
 const tones = [
   "#516884",
   "#6999ad",
@@ -290,11 +296,15 @@ export default function MotionMap({
             &nbsp; / &nbsp; {year}
           </small>
           <p>
-            Each dot takes the national percentage for{" "}
-            {labels[index].toLowerCase()}. More dots mean more space on the map.
-            Grey marks missing values or unmatched boundaries. {limits[index]}
+            Each dot shows the national value for {labels[index].toLowerCase()}{" "}
+            ({units[index]}). More dots mean more space on the map. Grey marks
+            missing values or unmatched boundaries. {limits[index]}
           </p>
-          <a href={"#Story" + index}>Read the field note ↗</a>
+          {storyMetrics.includes(index) && (
+            <a href={"#Story" + storyMetrics.indexOf(index)}>
+              Read the field note ↗
+            </a>
+          )}
         </div>
         <div>
           <label>

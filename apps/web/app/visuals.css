@@ -1,0 +1,571 @@
+.observations {
+  margin: auto;
+  max-width: 1370px;
+}
+.vizTitle h1 {
+  font-size: clamp(56px, 5.9vw, 94px);
+  margin: 8px 0 28px;
+}
+.controlsViz {
+  display: flex;
+  align-items: end;
+  gap: 14px;
+  margin: 0 0 20px;
+}
+.controlsViz label {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.controlsViz select {
+  font-size: 14px;
+  display: block;
+  width: 100%;
+  text-overflow: ellipsis;
+  margin-top: 6px;
+  padding: 11px 24px 11px 12px;
+}
+.stageViz {
+  --bg: #0b131d;
+  --muted: #c4c9d2;
+  --ink: #f6f2e6;
+  --panel: #16222f;
+  --line: #38444e;
+  --ice: #bde1eb;
+  --gold: #ebc88a;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 28% 22%, #182937, transparent 72%), var(--bg);
+  padding: 0 3% 26px;
+  border: 1px solid #8e785b75;
+  isolation: isolate;
+  color-scheme: dark;
+}
+.vizClock,
+.vizClock label,
+.chartCaption,
+.explainViz,
+.regionKey,
+.sideStat,
+.ageLegend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.vizClock {
+  gap: 24px;
+  border-bottom: 1px solid var(--line);
+  padding: 18px 0 20px;
+}
+.vizClock strong {
+  font:
+    clamp(46px, 4.3vw, 72px)/1 "Instrument Serif",
+    serif;
+  min-width: 1.9em;
+}
+.vizClock button,
+.vizClock select {
+  font-size: 14px;
+  padding: 11px 12px;
+}
+.vizClock button {
+  background: var(--gold);
+  color: var(--bg);
+  min-width: 136px;
+}
+.vizClock select {
+  width: auto;
+}
+.vizClock label {
+  flex: 1;
+  min-width: 0;
+  font:
+    13px "IBM Plex Mono",
+    monospace;
+}
+.vizClock input {
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--gold);
+  cursor: ew-resize;
+}
+.plotGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(206px, 23%);
+  gap: 28px 4%;
+  margin-top: 24px;
+}
+.duet,
+.races {
+  min-width: 0;
+}
+.chartCaption,
+.xlabel,
+.ageLegend,
+.regionKey,
+.sideStat span {
+  font:
+    12px/1.5 "IBM Plex Mono",
+    monospace;
+  color: var(--muted);
+}
+.chartCaption,
+.explainViz {
+  justify-content: space-between;
+}
+.chartCaption span:last-child {
+  text-align: right;
+}
+.xlabel {
+  text-align: center;
+}
+.scatter {
+  height: clamp(310px, 39vh, 560px);
+  position: relative;
+  margin: 22px 24px 40px 48px;
+  isolation: isolate;
+}
+.tickX,
+.tickY,
+.ghostYear,
+.scatter svg,
+.starPoint {
+  position: absolute;
+}
+.scatter svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.ghostYear {
+  font:
+    clamp(70px, 11vw, 180px)/1 "Instrument Serif",
+    serif;
+  color: #d6d7bd11;
+  bottom: 9%;
+  right: 6%;
+  user-select: none;
+  pointer-events: none;
+}
+.tickX,
+.tickY {
+  color: #b0bdca;
+  font:
+    12px "IBM Plex Mono",
+    monospace;
+  pointer-events: none;
+}
+.tickX {
+  height: 100%;
+  border-left: 1px dashed #c5d9db1e;
+}
+.tickY {
+  width: 100%;
+  border-top: 1px solid #c5d9db20;
+}
+.tickY span,
+.tickX span {
+  position: absolute;
+  white-space: nowrap;
+}
+.tickY span {
+  right: calc(100% + 9px);
+  transform: translateY(-50%);
+}
+.tickX span {
+  top: calc(100% + 8px);
+  transform: translateX(-50%);
+}
+.starPoint {
+  width: 15px;
+  height: 15px;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+}
+.starPoint:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.85;
+  box-shadow: 0 0 7px currentColor;
+}
+.starPoint.pinned,
+.starPoint:hover {
+  z-index: 2;
+}
+.starPoint.pinned:before,
+.starPoint:hover:before {
+  width: 12px;
+  height: 12px;
+  opacity: 1;
+  box-shadow:
+    0 0 0 2px #0f1722,
+    0 0 0 3px currentColor,
+    0 0 18px 4px currentColor;
+}
+.regionKey {
+  grid-column: 1/-1;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+  font-size: 11px;
+  gap: 9px 22px;
+}
+.regionKey i,
+.ageLegend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+.sideFigure {
+  border-left: 1px solid var(--line);
+  padding-left: 11%;
+  overflow-wrap: anywhere;
+}
+.sideFigure h3,
+.ageDial h3 {
+  font-size: clamp(30px, 2.7vw, 46px);
+  margin: 6px 0 20px;
+}
+.sideStat {
+  padding: 16px 0;
+  flex-direction: column;
+  align-items: start;
+  gap: 4px;
+  border-top: 1px solid var(--line);
+}
+.sideStat strong {
+  font-size: clamp(19px, 1.75vw, 28px);
+  line-height: 1.22;
+  letter-spacing: -0.03em;
+}
+.sideFigure p {
+  font-size: 13px;
+  margin-bottom: 0;
+}
+.raceRows {
+  height: 415px;
+  position: relative;
+  margin: 10px 0;
+  overflow: hidden;
+}
+.barRow,
+.barRow:hover {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: 24px minmax(120px, 24%) 1fr 86px;
+  align-items: center;
+  gap: 14px;
+  height: 10%;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 13px;
+  text-align: left;
+  color: var(--ink);
+}
+.barRow:focus-visible {
+  outline-offset: -2px;
+}
+.barRow span:first-child {
+  font:
+    12px "IBM Plex Mono",
+    monospace;
+  color: var(--muted);
+}
+.barRow span:nth-child(2) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.barRow i,
+.barRow b {
+  display: block;
+  height: 12px;
+}
+.barRow i {
+  background: #acc0d316;
+}
+.barRow b {
+  background: linear-gradient(90deg, #658099, #a8dce7);
+  transform-origin: left;
+  box-shadow: 1px 0 12px #8cbfd729;
+}
+.barRow[aria-pressed="true"] b,
+.barRow:hover b {
+  background: linear-gradient(90deg, #a77d4c, #eccf97);
+}
+.barRow strong {
+  text-align: right;
+  color: var(--ink);
+}
+.barRow[aria-pressed="true"] strong {
+  color: var(--gold);
+}
+.dials {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: center;
+  padding: 28px 0 8px;
+}
+.ageDial {
+  padding: 0 6%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ageDial + .ageDial {
+  border-left: 1px solid var(--line);
+}
+.dialFace {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 34vh, 375px);
+  margin: auto;
+}
+.dialFace svg {
+  width: 100%;
+  display: block;
+}
+.dialFace > div {
+  position: absolute;
+  width: 68%;
+  display: grid;
+  gap: 4px;
+}
+.dialFace strong {
+  font:
+    clamp(32px, 3vw, 55px)/1 "Instrument Serif",
+    serif;
+  letter-spacing: 0;
+}
+.dialFace span {
+  font:
+    12px "IBM Plex Mono",
+    monospace;
+  color: var(--muted);
+}
+.ageLegend {
+  justify-content: space-evenly;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+.ageLegend b {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 400;
+}
+.explainViz {
+  padding: 38px 0;
+  gap: 5%;
+}
+.explainViz h3 {
+  margin: 0;
+}
+.explainViz button {
+  flex-shrink: 0;
+  max-width: 32%;
+}
+.logToggle {
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.logToggle input {
+  accent-color: var(--gold);
+}
+.observations details .source {
+  margin: 20px 0 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .starPoint {
+    transition:
+      left 0.3s cubic-bezier(0.3, 0.6, 0.25, 1),
+      top 0.3s cubic-bezier(0.3, 0.6, 0.25, 1);
+  }
+  .starPoint.pinned:after {
+    position: absolute;
+    content: "";
+    width: 14px;
+    height: 14px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    animation: focusCountry 1.8s ease-out 2;
+  }
+  @keyframes focusCountry {
+    to {
+      transform: scale(3.2);
+      opacity: 0;
+    }
+  }
+  .barRow,
+  .barRow b {
+    transition: transform 0.3s ease-in-out;
+  }
+  .dialFace circle {
+    transition:
+      stroke-dasharray 0.3s,
+      stroke-dashoffset 0.3s;
+  }
+  .plotGrid,
+  .dials {
+    animation: emerge 0.65s ease-out;
+  }
+}
+@media (max-width: 950px) {
+  .controlsViz {
+    flex-wrap: wrap;
+  }
+  .controlsViz label {
+    flex-basis: 29%;
+  }
+  .plotGrid {
+    grid-template-columns: 100%;
+    gap: 16px;
+  }
+  .sideFigure {
+    border-left: 0;
+    padding: 18px 0 0;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+  }
+  .sideFigure h3,
+  .sideFigure p,
+  .sideFigure small {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .sideStat {
+    padding: 10px 0;
+  }
+  .ageLegend {
+    display: block;
+  }
+  .ageLegend span {
+    display: flex;
+    align-items: center;
+    padding: 3px 0;
+  }
+  .ageLegend b {
+    margin-left: auto;
+  }
+}
+@media (max-width: 620px) {
+  .vizTitle h1 {
+    font-size: clamp(42px, 11.8vw, 72px);
+    margin-bottom: 18px;
+  }
+  .controlsViz {
+    gap: 9px;
+    margin-bottom: 14px;
+  }
+  .controlsViz label {
+    flex-basis: 42%;
+    font-size: 12px;
+  }
+  .controlsViz select {
+    font-size: 13px;
+    padding: 9px 6px;
+    margin-top: 3px;
+  }
+  .stageViz {
+    margin-inline: -3vw;
+    padding-bottom: 18px;
+  }
+  .vizClock {
+    gap: 14px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 10px 0;
+  }
+  .vizClock strong {
+    font-size: 41px;
+  }
+  .vizClock label {
+    order: 1;
+    flex-basis: 100%;
+    gap: 6px;
+  }
+  .vizClock button,
+  .vizClock select {
+    padding: 9px 6px;
+    font-size: 12px;
+    min-width: 0;
+  }
+  .vizClock button {
+    min-width: 111px;
+  }
+  .scatter {
+    height: 266px;
+    margin: 22px 16px 40px 39px;
+  }
+  .starPoint:before {
+    width: 6px;
+    height: 6px;
+  }
+  .chartCaption,
+  .xlabel,
+  .tickX,
+  .tickY {
+    font-size: 10px;
+  }
+  .barRow,
+  .barRow:hover {
+    grid-template-columns: 16px minmax(80px, 30%) 1fr 53px;
+    font-size: 11px;
+    gap: 6px;
+  }
+  .barRow strong,
+  .barRow span:first-child {
+    font-size: 11px;
+  }
+  .raceRows {
+    height: 370px;
+  }
+  .ageDial {
+    padding: 0 4%;
+  }
+  .ageDial h3 {
+    font-size: 26px;
+  }
+  .dialFace strong {
+    font-size: clamp(22px, 6.7vw, 35px);
+  }
+  .dialFace span,
+  .ageLegend {
+    font-size: 10px;
+  }
+  .ageLegend b {
+    font-size: 11px;
+  }
+  .ageLegend i {
+    width: 5px;
+    height: 5px;
+    margin-right: 3px;
+  }
+  .explainViz {
+    display: block;
+    padding: 25px 0;
+  }
+  .explainViz button {
+    max-width: 100%;
+    margin-top: 16px;
+  }
+}

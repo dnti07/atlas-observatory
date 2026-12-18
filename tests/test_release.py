@@ -11,7 +11,7 @@ client = TestClient(app)
 
 
 def test_integrity():
-    assert list(m["code"] for m in catalog["indicators"]) == CODES
+    assert [m["code"] for m in catalog["indicators"]] == CODES
     for m in catalog["indicators"]:
         d = load(m)
         assert d.keys() <= catalog["countries"].keys()
@@ -32,7 +32,12 @@ def test_integrity():
 
 
 def test_reject_duplicates():
-    r = dict(countryiso3code="IND", date="2000", indicator={"id": "example"}, value=0)
+    r = {
+        "countryiso3code": "IND",
+        "date": "2000",
+        "indicator": {"id": "example"},
+        "value": 0,
+    }
     assert normalize("example", [r], {"IND"})["IND"][40] == 0
     with pytest.raises(ValueError):
         normalize("example", [r, r], {"IND"})
@@ -77,4 +82,94 @@ def test_editorial_landmarks():
     assert (
         next(i for i, v in enumerate(urban["WLD"], 1960) if v is not None and v > 50)
         == 2007
+    )
+
+
+def test_expanded_catalogue_and_advisory():
+    indicators = catalog["indicators"]
+    assert len(indicators) == 32
+    assert sum(m["count"] for m in indicators[:16]) == 148238
+    assert sum(m["count"] for m in indicators) == 278250
+    research = load(indicators[3])
+    assert {
+        (k, year)
+        for k, row in research.items()
+        for year, v in enumerate(row, 1960)
+        if v is not None and v > 100
+    } == {(k, t) for k in ("VEN", "WLD") for t in range(2005, 2017)}
+    for i in (0, 1, 4, 6, 9, 10, 16, 17, 18, 20, 21, 22, 23, 24, 25):
+        assert all(
+            0 <= v <= 100
+            for row in load(indicators[i]).values()
+            for v in row
+            if v is not None
+        )
+
+
+def test_same_day_additions():
+    from apps.api.store import additions, publish
+
+    old = {**catalog, "indicators": catalog["indicators"][:16]}
+    assert additions(old, catalog) == catalog["indicators"][16:]
+    assert additions(catalog, catalog) == []
+    for conflict in (
+        dict(old, countries={}),
+        dict(old, indicators=list(reversed(old["indicators"]))),
+        dict(old, retrieved="2000-01-01"),
+    ):
+        with pytest.raises(ValueError):
+            additions(conflict, catalog)
+    with pytest.raises(ValueError):
+        additions(catalog, old)
+    if engine is not None:
+        publish()  # The CI mirror already holds this complete release.
+    r = client.get("/v1/series/SP.POP.65UP.TO.ZS/JPN?start=2025&end=2025")
+    assert r.json()["values"]["2025"] == pytest.approx(29.9941, abs=0.00001)
+
+
+def test_age_rings():
+    young, middle, old = [load(m) for m in catalog["indicators"][16:19]]
+    for k in catalog["countries"]:
+        for shares in zip(young[k], middle[k], old[k], strict=True):
+            assert sum(shares) == pytest.approx(100, abs=0.001)
+    assert [round(old["JPN"][i]) for i in (0, 65)] == [6, 30]
+    assert [round(old[k][-1], 1) for k in ("IND", "BRA")] == [7.4, 11.5]
+    assert (
+        next(t for t, (b, i) in enumerate(zip(old["BRA"], old["IND"]), 1960) if b > i)
+        == 1989
+    )
+
+
+def test_water_aviation_and_research_stories():
+    water, air, papers = [load(catalog["indicators"][i]) for i in (23, 26, 27)]
+    assert [round(water[k][i], 1) for k in ("IND", "WLD") for i in (40, 64)] == [
+        79.5,
+        95.7,
+        80.6,
+        91.5,
+    ]
+    assert (
+        next(
+            t
+            for t, (i, w) in enumerate(zip(water["IND"], water["WLD"]), 1960)
+            if i is not None and w is not None and i > w
+        )
+        == 2010
+    )
+    assert [round(air["WLD"][i] / 1e9, 2) for i in (59, 60)] == [4.46, 1.77]
+    assert air["IND"][63] > air["IND"][59]
+    assert air["JPN"][63] < air["JPN"][59]
+    assert [round(papers[k][i]) for i in (50, 62) for k in ("IND", "JPN")] == [
+        58296,
+        107213,
+        200488,
+        102423,
+    ]
+    assert (
+        next(
+            t
+            for t, (i, j) in enumerate(zip(papers["IND"], papers["JPN"]), 1960)
+            if i is not None and j is not None and i > j
+        )
+        == 2016
     )

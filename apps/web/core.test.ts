@@ -18,10 +18,10 @@ it("exports original observations with attribution", () => {
 });
 it("binds the story sequence and units to the release contract", () => {
   expect(catalog.indicators.map((x) => x.code).join(" ")).toBe(
-    "IT.NET.USER.ZS EG.ELC.ACCS.ZS SP.DYN.LE00.IN GB.XPD.RSDV.GD.ZS SP.URB.TOTL.IN.ZS SP.POP.TOTL SE.ADT.LITR.ZS IT.CEL.SETS.P2 IT.NET.BBND.P2 EG.ELC.ACCS.RU.ZS EG.ELC.ACCS.UR.ZS SP.RUR.TOTL SH.DYN.MORT SP.DYN.TFRT.IN SE.SEC.ENRR AG.LND.TOTL.K2",
+    "IT.NET.USER.ZS EG.ELC.ACCS.ZS SP.DYN.LE00.IN GB.XPD.RSDV.GD.ZS SP.URB.TOTL.IN.ZS SP.POP.TOTL SE.ADT.LITR.ZS IT.CEL.SETS.P2 IT.NET.BBND.P2 EG.ELC.ACCS.RU.ZS EG.ELC.ACCS.UR.ZS SP.RUR.TOTL SH.DYN.MORT SP.DYN.TFRT.IN SE.SEC.ENRR AG.LND.TOTL.K2 SP.POP.0014.TO.ZS SP.POP.1564.TO.ZS SP.POP.65UP.TO.ZS NY.GDP.PCAP.KD AG.LND.FRST.ZS EG.FEC.RNEW.ZS EG.CFT.ACCS.ZS SH.H2O.BASW.ZS SH.STA.BASS.ZS SH.IMM.IDPT IS.AIR.PSGR IP.JRN.ARTC.SC EN.GHG.CO2.PC.CE.AR5 IT.NET.SECR.P6 SH.XPD.CHEX.GD.ZS SE.XPD.TOTL.GD.ZS",
   );
-  for (const arr of [labels, units, limits]) expect(arr).toHaveLength(16);
-  expect(stories).toHaveLength(5);
+  for (const arr of [labels, units, limits]) expect(arr).toHaveLength(32);
+  expect(stories).toHaveLength(9);
 });
 
 import { events, worlds } from "./app/chronicle";
@@ -94,4 +94,74 @@ it("covers every experiment at both ends of its scale", () => {
   expect(result(3, 15)).toBe("1111");
   expect(result(4, 0)).toBe("500 nm");
   expect(result(4, 12)).toBe("6,500 nm");
+});
+
+import { rankings, paired, trace, axis, domain } from "./app/analysis";
+import { flagged, chartData, researchCode } from "./app/quality";
+import { storyMetrics, mapLayers } from "./app/stories";
+
+it("ranks unrounded values, sharing ties and skipping gaps and aggregates", () => {
+  const data = {
+    AAA: [0],
+    BBB: [7.001],
+    CCC: [7.001],
+    DDD: [null],
+    EEE: [7.0009],
+    WLD: [999],
+  };
+  const keys = Object.keys(data).reverse();
+  const ordered = rankings(keys, data, 1960, false);
+  expect(ordered.map(({ id, rank }) => [id, rank])).toEqual([
+    ["BBB", 1],
+    ["CCC", 1],
+    ["EEE", 3],
+    ["AAA", 4],
+  ]);
+  expect(rankings(keys, data, 1960, true).map((d) => d.rank)).toEqual([
+    1, 2, 3, 3,
+  ]);
+  expect(rankings(keys, data, 1961, true)).toEqual([]);
+});
+it("pairs observations for the same economy and year and lifts the pen over a gap", () => {
+  const a = { A: [0, 1, null, 3] },
+    b = { A: [1, 2, 3, 4] };
+  const points = [1960, 1961, 1962, 1963].map((t) => paired(a, b, "A", t));
+  expect(points).toEqual([[0, 1], [1, 2], null, [3, 4]]);
+  expect(trace(points)).toBe("M0.00 1.00L1.00 2.00M3.00 4.00");
+  expect(paired(a, b, "B", 1960)).toBeNull();
+});
+it("fixes the scale across years and only logs strictly positive ranges", () => {
+  expect(domain({ A: [null] }, ["A"], 1960, 1960)).toBeNull();
+  expect(domain({ A: [null, 0, 2], B: [9] }, ["A", "B"], 1960, 1962)).toEqual({
+    min: 0,
+    max: 9,
+  });
+  expect(axis({ min: 0, max: 1 }, true).log).toBe(false);
+  expect(axis({ min: 0, max: 0 }, false).at(0)).toBe(0);
+  expect(axis({ min: 1, max: 100 }, true).at(10)).toBeCloseTo(0.5);
+});
+it("withholds the specific R&D outliers without changing the source object", () => {
+  const row = Array.from({ length: 66 }, (_, i) => i);
+  const raw = { VEN: row, WLD: row, IND: row };
+  const displayed = chartData(researchCode, raw);
+  expect(
+    Object.values(displayed)
+      .flat()
+      .filter((x) => x == null),
+  ).toHaveLength(24);
+  expect(displayed.IND).toEqual(row);
+  expect(displayed.VEN.slice(44, 58)).toEqual([
+    44,
+    ...Array(12).fill(null),
+    57,
+  ]);
+  expect(raw.WLD[45]).toBe(45);
+  expect(flagged(researchCode, "IND", 2010)).toBe(false);
+  expect(chartData("SP.POP.TOTL", raw)).toBe(raw);
+});
+it("matches each story to a series and restricts the map to percentage layers", () => {
+  expect(storyMetrics).toEqual([0, 1, 2, 3, 4, 18, 23, 26, 27]);
+  expect(storyMetrics).toHaveLength(stories.length);
+  expect(new Set(mapLayers).size).toBe(15);
+  for (const i of mapLayers) expect(units[i].startsWith("%")).toBe(true);
 });

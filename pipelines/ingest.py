@@ -30,6 +30,22 @@ CODES = [
     "SP.DYN.TFRT.IN",
     "SE.SEC.ENRR",
     "AG.LND.TOTL.K2",
+    "SP.POP.0014.TO.ZS",
+    "SP.POP.1564.TO.ZS",
+    "SP.POP.65UP.TO.ZS",
+    "NY.GDP.PCAP.KD",
+    "AG.LND.FRST.ZS",
+    "EG.FEC.RNEW.ZS",
+    "EG.CFT.ACCS.ZS",
+    "SH.H2O.BASW.ZS",
+    "SH.STA.BASS.ZS",
+    "SH.IMM.IDPT",
+    "IS.AIR.PSGR",
+    "IP.JRN.ARTC.SC",
+    "EN.GHG.CO2.PC.CE.AR5",
+    "IT.NET.SECR.P6",
+    "SH.XPD.CHEX.GD.ZS",
+    "SE.XPD.TOTL.GD.ZS",
 ]
 
 
@@ -41,14 +57,17 @@ def get(path):
     )
 
 
-def series(code):
-    meta = get(f"sources/2/series/{code}/metadata?format=json")["source"][0]["concept"][
-        0
-    ]["variable"][0]
-    m = {x["id"]: x["value"] for x in meta["metatype"]}
-    print(code, m.get("License_Type"), m.get("Unitofmeasure"), flush=True)
+def series(code, archive_dir=None):
+    """Parse matching WDI metadata and ZIP from the API or a saved download."""
     path = f"en/indicator/{code}?downloadformat=csv"
-    raw = download(path)
+    if archive_dir is None:
+        metadata = get(f"sources/2/series/{code}/metadata?format=json")
+        raw = download(path)
+    else:
+        metadata = json.loads((archive_dir / f"{code}.json").read_bytes())
+        raw = (archive_dir / f"{code}.zip").read_bytes()
+    meta = metadata["source"][0]["concept"][0]["variable"][0]
+    m = {x["id"]: x["value"] for x in meta["metatype"]}
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         [name] = [
             n for n in archive.namelist() if n.startswith("API_") and n.endswith(".csv")
@@ -62,12 +81,12 @@ def series(code):
         for y in range(1960, 2026):
             v = record[str(y)]
             rows.append(
-                dict(
-                    countryiso3code=record["Country Code"],
-                    indicator=dict(id=record["Indicator Code"]),
-                    date=y,
-                    value=float(v) if v else None,
-                )
+                {
+                    "countryiso3code": record["Country Code"],
+                    "indicator": {"id": record["Indicator Code"]},
+                    "date": y,
+                    "value": float(v) if v else None,
+                }
             )
     if len(rows) < 200 * 66:
         raise ValueError("Incomplete file")
@@ -105,22 +124,28 @@ def main():
     if len(cs) != h["total"]:
         raise ValueError("Incomplete geography")
     countries = {
-        c["id"]: dict(
-            name=c["name"],
-            region=c["region"]["value"],
-            capital=c["capitalCity"],
-            lat=c["latitude"],
-            lon=c["longitude"],
-        )
+        c["id"]: {
+            "name": c["name"],
+            "region": c["region"]["value"],
+            "capital": c["capitalCity"],
+            "lat": c["latitude"],
+            "lon": c["longitude"],
+        }
         for c in cs
         if c["region"]["value"] != "Aggregates" or c["id"] == "WLD"
     }
     with ThreadPoolExecutor(5) as pool:
         batch = list(pool.map(series, CODES))
-    manifest = []
+    write_release(batch, countries)
+
+
+def write_release(batch, countries, existing=()):
+    manifest = list(existing)
     files = {}
     for code, m, path, h, rows in batch:
-        if m.get("License_Type") != "CC BY-4.0":
+        if m.get("License_Type") != "CC BY-4.0" or not all(
+            m.get(k) for k in ("IndicatorName", "Source", "Longdefinition")
+        ):
             raise ValueError(code)
         data = normalize(code, rows, countries)
         years = [
@@ -132,31 +157,33 @@ def main():
         raw = json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
         files[code + ".json"] = raw
         manifest.append(
-            dict(
-                code=code,
-                name=m["IndicatorName"],
-                definition=m["Longdefinition"],
-                source=m["Source"],
-                unit=m.get("Unitofmeasure", ""),
-                limit=m.get("Limitationsandexceptions", ""),
-                license=m["License_Type"],
-                url=BASE + path,
-                updated=h["lastupdated"],
-                first=min(years),
-                last=max(years),
-                coverage=len(data),
-                count=len(years),
-                sha256=hashlib.sha256(raw).hexdigest(),
-            )
+            {
+                "code": code,
+                "name": m["IndicatorName"],
+                "definition": m["Longdefinition"],
+                "source": m["Source"],
+                "unit": m.get("Unitofmeasure", ""),
+                "limit": m.get("Limitationsandexceptions", ""),
+                "license": m["License_Type"],
+                "url": BASE + path,
+                "updated": h["lastupdated"],
+                "first": min(years),
+                "last": max(years),
+                "coverage": len(data),
+                "count": len(years),
+                "sha256": hashlib.sha256(raw).hexdigest(),
+            }
         )
+    if [m["code"] for m in manifest] != CODES:
+        raise ValueError("Incomplete or unordered release")
     files["index.json"] = json.dumps(
-        dict(
-            retrieved=datetime.now(UTC).date().isoformat(),
-            startYear=1960,
-            endYear=2025,
-            countries=countries,
-            indicators=manifest,
-        ),
+        {
+            "retrieved": datetime.now(UTC).date().isoformat(),
+            "startYear": 1960,
+            "endYear": 2025,
+            "countries": countries,
+            "indicators": manifest,
+        },
         ensure_ascii=False,
         indent=1,
     ).encode()

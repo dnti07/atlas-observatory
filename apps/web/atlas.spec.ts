@@ -45,7 +45,7 @@ for (const width of [390, 1440])
     await check();
     expect(errors).toEqual([]);
   });
-test("Five narratives, navigation, accessibility and resource budget", async ({
+test("Nine narratives, navigation, accessibility and resource budget", async ({
   page,
 }) => {
   await page.goto("./", { waitUntil: "networkidle" });
@@ -71,6 +71,10 @@ test("Five narratives, navigation, accessibility and resource budget", async ({
     "Story2",
     "Story3",
     "Story4",
+    "Story5",
+    "Story6",
+    "Story7",
+    "Story8",
     "Methods",
     "Data",
     "About",
@@ -332,4 +336,129 @@ test("Model playback, motion settings and settled globe", async ({ page }) => {
   ).toBe("none");
   await page.locator(".playFilm").click();
   await expect(page.locator(".dotMap")).toBeVisible();
+});
+
+for (const view of ["Visuals", "Rankings", "Ages"]) {
+  test("Interactive study · " + view, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const paths: string[] = [];
+    page.on("request", (r) => paths.push(new URL(r.url()).pathname));
+    await page.setViewportSize({ width: 390, height: 820 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("./#" + view, { waitUntil: "networkidle" });
+    const year = page.getByLabel("Visual year");
+    const fits = async () =>
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+    await fits();
+    await expect(year).toHaveValue("2022");
+    expect(
+      paths.filter((p) => p.includes("/data/") && !p.endsWith("index.json")),
+    ).toHaveLength(view === "Visuals" ? 2 : view === "Rankings" ? 1 : 0);
+    expect(
+      paths.filter((p) => p.endsWith("/world.json") || p.includes("/folios/")),
+    ).toEqual([]);
+    if (view === "Visuals") {
+      await expect(page.locator(".starPoint")).toHaveCount(208);
+      await expect(page.locator(".pinned")).toHaveAccessibleName("Trace India");
+      await page.getByLabel("Follow a place").selectOption("BRA");
+      await expect(page.locator(".pinned")).toHaveAccessibleName(
+        "Trace Brazil",
+      );
+      await page.getByLabel("Paired measures").selectOption("1");
+      await page
+        .getByRole("combobox", { name: "Region", exact: true })
+        .selectOption({ label: "South Asia" });
+      await page.getByLabel("Follow a place").selectOption("IND");
+      await year.press("Home");
+      await expect(year).toHaveValue("2000");
+      await expect(page.locator(".sideStat strong")).toHaveText([
+        "79.49",
+        "14.66",
+      ]);
+      await page.getByRole("button", { name: "Play", exact: true }).click();
+      await expect(year).not.toHaveValue("2000");
+      await page.getByLabel("Pause animations").click();
+      await expect(
+        page.getByRole("button", { name: "Play", exact: true }),
+      ).toBeVisible();
+      await page.getByText(/full precision/).click();
+      await expect(page.locator(".observations tbody")).toContainText("India");
+      const table = page.getByRole("region", { name: "Values by economy" });
+      await table.focus();
+      await expect(table).toBeFocused();
+      await fits();
+    } else if (view === "Rankings") {
+      await expect(page.locator(".barRow")).toHaveCount(10);
+      await expect(page.locator(".barRow").first()).toContainText(
+        "United States",
+      );
+      await page.locator(".barRow").first().click();
+      await expect(page.getByLabel("Follow a place")).toHaveValue("USA");
+      await page
+        .getByRole("combobox", { name: "Order", exact: true })
+        .selectOption("low");
+      await expect(page.locator(".sideFigure small")).toContainText(
+        "LOWEST FIRST",
+      );
+      await page.getByLabel("Rank measure").selectOption("3");
+      await page.getByLabel("Follow a place").selectOption("VEN");
+      await year.fill("2010");
+      await expect(page.locator(".advisory").first()).toContainText(
+        "24 readings",
+      );
+      await expect(page.locator(".sideStat strong")).toHaveText([
+        "Unranked",
+        "No data",
+      ]);
+      await expect(page.locator(".races")).not.toContainText("Venezuela");
+    } else {
+      await expect(page.locator(".dialFace strong")).toHaveText([
+        "6.7%",
+        "29.4%",
+      ]);
+      await year.press("End");
+      await expect(page.locator(".dialFace strong")).toHaveText([
+        "7.38%",
+        "29.99%",
+      ]);
+      await page.getByLabel("Second place").selectOption("WLD");
+      await expect(page.locator(".dialFace strong").last()).toHaveText("10.4%");
+      await page.getByLabel("Switch theme").click();
+    }
+    await fits();
+    const issues = (await new AxeBuilder({ page }).analyze()).violations.filter(
+      (v) => ["serious", "critical"].includes(v.impact || ""),
+    );
+    expect(issues.map((v) => [v.id, v.nodes[0].target])).toEqual([]);
+    if (view === "Ages") {
+      await page.getByRole("button", { name: "Explore India in 2025" }).click();
+      await expect(page.getByLabel("Indicator", { exact: true })).toHaveValue(
+        "18",
+      );
+      await expect(page.locator(".profile .spark")).toHaveCount(32);
+      await expect(page.locator(".profile button").nth(18)).toContainText(
+        "7.38",
+      );
+      await fits();
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
+test("Water time lapse opens its own story and rankings", async ({ page }) => {
+  await page.goto("./#Motion", { waitUntil: "networkidle" });
+  const measure = page.getByLabel("Map measure");
+  await expect(measure.locator("option")).toHaveCount(15);
+  await measure.selectOption("23");
+  await expect(page.locator(".readings")).toContainText("94.42%");
+  await page.getByRole("link", { name: /Read the field note/ }).click();
+  await expect(page).toHaveURL(/#Story6$/);
+  await expect(page.locator(".source small")).toContainText("SH.H2O.BASW.ZS");
+  await page.getByRole("link", { name: /Watch the rankings/ }).click();
+  await expect(page.getByLabel("Rank measure")).toHaveValue("23");
 });

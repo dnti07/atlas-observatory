@@ -1,14 +1,17 @@
 "use client";
-import { useEffect, useLayoutEffect, useState, useRef } from "react";
+import { useEffect, useLayoutEffect, useState, useRef, useMemo } from "react";
 import dynamic from "next/dynamic";
 import { useResource } from "./resources";
 import { MotionControl } from "./MotionControl";
+import { advisory, chartData, flagged, researchCode } from "./quality";
+import { Sparkline } from "./Sparkline";
+const Visuals = dynamic(() => import("./Visuals"));
 const MotionMap = dynamic(() => import("./MotionMap"));
 import Globe from "./Globe";
 import Trend from "./Trend";
 import Source from "./Source";
 import { Data, Catalog, fmt, base } from "./core";
-import { stories, labels, units } from "./stories";
+import { stories, labels, units, storyMetrics, mapLayers } from "./stories";
 
 import { Collection, History, EventPage, World } from "./Worlds";
 import { Century, Population } from "./Century";
@@ -20,6 +23,7 @@ const pages = [
   "History",
   "Explore",
   "Compare",
+  "Visuals",
   "Stories",
   "Data",
   "Methods",
@@ -28,6 +32,7 @@ const pages = [
 const github = "https://github.com/dnti07/atlas-observatory";
 export default function Page() {
   const [ready, setReady] = useState(false);
+  const [rankIndex, rankLayer] = useState(26);
   const [mapIndex, mapLayer] = useState(0);
   const [path, navigate] = useState("Home");
   const [light, theme] = useState(false);
@@ -49,10 +54,10 @@ export default function Page() {
       navigate(
         pages.includes(route) ||
           route === "Fifteenth" ||
-          route === "Motion" ||
+          ["Motion", "Ages", "Rankings"].includes(route) ||
           worlds.some((w) => w.name === route) ||
           (/^Event[0-9]+$/.test(route) && events[+route.slice(5)]) ||
-          /^Story[0-4]$/.test(route)
+          /^Story[0-8]$/.test(route)
           ? route
           : "Home",
       );
@@ -70,10 +75,11 @@ export default function Page() {
   const home = path === "Home",
     map = path === "Motion",
     explore = path === "Explore";
-  const n = article ? story : map ? mapIndex : home ? 0 : index;
+  const visual = ["Visuals", "Ages", "Rankings"].includes(path);
+  const n = article ? storyMetrics[story] : map ? mapIndex : home ? 0 : index;
   const needsSeries = home || explore || map || path === "Compare" || !!article;
   const directory = useResource<Catalog>(
-    ready && (needsSeries || path === "Methods" || path === "Data")
+    ready && (needsSeries || visual || path === "Methods" || path === "Data")
       ? "data/index"
       : undefined,
   );
@@ -86,7 +92,22 @@ export default function Page() {
   const profile = useResource<{
     values: Record<string, Record<number, number | null>>;
   }>(explore ? "api/v2/" + selected : undefined);
-  const data = series.value;
+  const code = catalog?.indicators[n]?.code;
+  const data = useMemo(
+    () => (series.value && code ? chartData(code, series.value) : undefined),
+    [code, series.value],
+  );
+  const opening = (id: string, metric: number, y: number) => {
+    layer(metric);
+    setYear(y);
+    pick(id);
+  };
+  const tabs = [
+    ["Visuals", "Relationships"],
+    ["Rankings", "Rankings"],
+    ["Ages", "Age structure"],
+    ["Motion", "Time lapse"],
+  ];
   const error = directory.failed || series.failed || profile.failed;
   function pick(id: string) {
     choose(
@@ -129,27 +150,35 @@ export default function Page() {
   );
   const list = (
     <section className="list">
-      <small>FIELD NOTES / 01 — 05</small>
+      <small>FIELD NOTES / 01 — 09</small>
       <h2>Stories of a connected world</h2>
       <a className="filmLink" href="#Motion">
-        Explore three time-lapse maps <span>1960–2025 ↗</span>
+        Explore 15 time-lapse maps <span>1960–2025 ↗</span>
       </a>
-      {stories.map(([title, question], i) => (
-        <a
-          className="entry"
-          key={title}
-          href={"#Story" + i}
-          onClick={() => setYear(2022)}
-        >
-          <small>0{i + 1}</small>
-          <Etching variant={i} />
-          <div>
-            <h3>{title}</h3>
-            <p>{question}</p>
-          </div>
-          <span>↗</span>
+      {(home ? stories.slice(5) : stories).map(([title, question], k) => {
+        const i = home ? k + 5 : k;
+        return (
+          <a
+            className="entry"
+            key={title}
+            href={"#Story" + i}
+            onClick={() => setYear(2022)}
+          >
+            <small>0{i + 1}</small>
+            <Etching variant={i} />
+            <div>
+              <h3>{title}</h3>
+              <p>{question}</p>
+            </div>
+            <span>↗</span>
+          </a>
+        );
+      })}
+      {home && (
+        <a className="filmLink" href="#Stories">
+          All nine stories <span>Open index ↗</span>
         </a>
-      ))}
+      )}
     </section>
   );
   return (
@@ -201,7 +230,8 @@ export default function Page() {
                 (world >= 0 && p === "Worlds") ||
                 ((eventIndex >= 0 || path === "Fifteenth") &&
                   p === "History") ||
-                ((article || map) && p === "Stories")
+                (article && p === "Stories") ||
+                ((visual || map) && p === "Visuals")
                   ? "page"
                   : undefined
               }
@@ -271,6 +301,22 @@ export default function Page() {
                 <div className="loading">Loading Earth…</div>
               )}
             </section>
+            <a className="vizLead" href="#Visuals">
+              <div>
+                <small>THE DATA COLLECTION &nbsp; / &nbsp; 32 MEASURES</small>
+                <h2>
+                  What changes <em>together?</em>
+                </h2>
+                <p>
+                  Follow a country through time. Plot GDP per person against
+                  lifespan, compare generations or watch the rankings shift.
+                </p>
+                <span>Explore the visual studies ↗</span>
+              </div>
+              <div className="miniPlate">
+                <Etching variant={6} />
+              </div>
+            </a>
             <a className="feature15" href="#Fifteenth">
               <div>
                 <small>SPECIAL COLLECTION &nbsp; / &nbsp; 1401–1500</small>
@@ -334,6 +380,35 @@ export default function Page() {
         {!home && needsSeries && !data && !error && (
           <p role="status">Loading observations…</p>
         )}
+        {(map || visual) && (
+          <div className="vizTabs" aria-label="Visual studies">
+            {tabs.map(([route, label]) => (
+              <a
+                key={route}
+                href={"#" + route}
+                aria-current={path === route ? "page" : undefined}
+              >
+                {label}
+              </a>
+            ))}
+          </div>
+        )}
+        {visual && catalog && (
+          <Visuals
+            key={path}
+            path={path}
+            initialPlace={selected}
+            initialMetric={rankIndex}
+            catalog={catalog}
+            open={opening}
+          />
+        )}
+        {visual && !catalog && !error && (
+          <p role="status">Loading catalogue…</p>
+        )}
+        {code === researchCode && needsSeries && (
+          <aside className="advisory">{advisory}</aside>
+        )}
         {map && catalog && (
           <MotionMap
             catalog={catalog}
@@ -394,12 +469,28 @@ export default function Page() {
                   <a className="cta" href="#Compare">
                     Compare places ↗
                   </a>
-                  <a href={"#Story" + (n < 5 ? n : 0)}>Read a story →</a>
+                  <a href="#Rankings" onClick={() => rankLayer(n)}>
+                    Rank this measure ↗
+                  </a>
+                  {storyMetrics.includes(n) && (
+                    <a href={"#Story" + storyMetrics.indexOf(n)}>
+                      Read a story →
+                    </a>
+                  )}
                 </div>
                 <h2>Profile · {year}</h2>
                 <a href={base + "/api/v2/" + selected + ".json"}>
                   Open all annual series for {c.name} · JSON ↗
                 </a>
+                <p>
+                  Each miniature chart runs from 1960 to 2025 on its own scale.
+                  The gold marker follows your year. A break means no
+                  displayable value.
+                </p>
+                {code !== researchCode &&
+                  flagged(researchCode, selected, year) && (
+                    <aside className="advisory">{advisory}</aside>
+                  )}
                 <div className="profile">
                   {labels.map((l, i) => (
                     <button
@@ -411,17 +502,29 @@ export default function Page() {
                     >
                       {l}
                       <strong>
-                        {profile.value
-                          ? fmt(
-                              profile.value.values[
-                                catalog.indicators[i].code
-                              ]?.[year],
-                            )
-                          : profile.failed
-                            ? "Unavailable"
-                            : "…"}
+                        {flagged(catalog.indicators[i].code, selected, year)
+                          ? "Flagged"
+                          : profile.value
+                            ? fmt(
+                                profile.value.values[
+                                  catalog.indicators[i].code
+                                ]?.[year],
+                              )
+                            : profile.failed
+                              ? "Unavailable"
+                              : "…"}
                       </strong>
                       <span>{units[i]}</span>
+                      {profile.value && (
+                        <Sparkline
+                          series={
+                            profile.value.values[catalog.indicators[i].code]
+                          }
+                          code={catalog.indicators[i].code}
+                          id={selected}
+                          year={year}
+                        />
+                      )}
                     </button>
                   ))}
                 </div>
@@ -431,6 +534,9 @@ export default function Page() {
               <>
                 <small>COMPARISON STUDIO</small>
                 <h2>Across borders</h2>
+                <a className="compareViz" href="#Visuals">
+                  Plot two measures together ↗
+                </a>
                 <div className="row">
                   {metric}
                   {ids.map((id, j) => (
@@ -494,16 +600,28 @@ export default function Page() {
             )}
             {article && (
               <article>
-                <a href={"#" + worlds[[1, 1, 2, 3, 0][story]].name}>
+                <a href={"#" + worlds[[1, 1, 2, 3, 0, 2, 2, 1, 3][story]].name}>
                   Historical context &amp; experiment ↗
                 </a>
-                {[0, 1, 4].includes(story) && (
+                {story === 5 && (
+                  <a className="storyFilm" href="#Ages">
+                    Compare age structures ↗
+                  </a>
+                )}
+                <a
+                  href="#Rankings"
+                  onClick={() => rankLayer(n)}
+                  className="storyFilm"
+                >
+                  Watch the rankings ↗
+                </a>
+                {mapLayers.includes(n) && (
                   <a
                     href="#Motion"
                     className="storyFilm"
-                    onClick={() => mapLayer(story)}
+                    onClick={() => mapLayer(n)}
                   >
-                    View the {labels[story].toLowerCase()} time lapse ↗
+                    View the {labels[n].toLowerCase()} time lapse ↗
                   </a>
                 )}
                 <h3>Where the measure stops</h3>
@@ -518,7 +636,9 @@ export default function Page() {
                   >
                     Try other countries ↗
                   </a>
-                  <a href={"#Story" + ((story + 1) % 5)}>Next story →</a>
+                  <a href={"#Story" + ((story + 1) % stories.length)}>
+                    Next story →
+                  </a>
                 </div>
               </article>
             )}
@@ -529,6 +649,13 @@ export default function Page() {
               <>
                 <small>WORLD DEVELOPMENT INDICATORS</small>
                 <h2>Data library</h2>
+                <p>
+                  {labels.length} indicators ·{" "}
+                  {fmt(catalog.indicators.reduce((s, m) => s + m.count, 0))}{" "}
+                  source observations ·{" "}
+                  {Object.keys(catalog.countries).length - 1} economies and
+                  World
+                </p>
                 <a className="centuryLink" href="#Fifteenth">
                   Historical collection · books and beliefs ↗
                 </a>
@@ -551,6 +678,22 @@ export default function Page() {
                         <a href="#Explore" onClick={() => layer(i)}>
                           Map this indicator ↗
                         </a>
+                        <a
+                          className="dataAction"
+                          href="#Rankings"
+                          onClick={() => rankLayer(i)}
+                        >
+                          See the rankings ↗
+                        </a>
+                        {mapLayers.includes(i) && (
+                          <a
+                            className="dataAction"
+                            href="#Motion"
+                            onClick={() => mapLayer(i)}
+                          >
+                            Watch over time ↗
+                          </a>
+                        )}
                         <Source index={i} catalog={catalog} />
                       </details>
                     ),
@@ -584,13 +727,25 @@ export default function Page() {
                   marks selection or hover. Homepage arcs are illustrative and
                   do not represent measured links.
                 </p>
+                <h3>Data quality</h3>
+                <p>{advisory}</p>
+                <h3>Comparing economies</h3>
+                <p>
+                  The relationship chart uses the overlapping publication years
+                  of two measures. A dot needs two observations for the same
+                  economy and year. No values are interpolated. The GDP axis can
+                  use a base-ten logarithm. Rankings exclude the World aggregate
+                  and economies without an observation that year. Equal values
+                  share a rank and the next rank skips the tie. Regional groups
+                  follow the current catalogue even for historical years.
+                </p>
                 <h3>Time-lapse maps</h3>
                 <p>
                   The <a href="#Motion">animated maps</a> use a fixed scale from
                   0 to 100 percent. Each dot samples a polygon on a Natural
                   Earth projection. Dots show land, so a large country covers
                   more space regardless of population. A dot carries the
-                  national value for that year. The region menu includes
+                  national value for that year. The place menu includes
                   economies too small for the grid. Colours fade between
                   observations for readability. The numerical readouts always
                   use reported years.

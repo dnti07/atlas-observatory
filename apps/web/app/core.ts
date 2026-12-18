@@ -40,7 +40,12 @@ export function rows(d: Data, ids: string[], year: number) {
   return ids.map((id) => d[id]?.[year - 1960] ?? null);
 }
 export async function read<T>(file: string): Promise<T> {
-  const r = await fetch(base + "/" + file + ".json");
+  // Keep cached catalogues, country files and layers on the same release.
+  const revision = process.env.NEXT_PUBLIC_ATLAS_DATA;
+  const dated = file.startsWith("data/") || /^api\/v2\/[A-Z]{3}$/.test(file);
+  const r = await fetch(
+    base + "/" + file + ".json" + (revision && dated ? "?v=" + revision : ""),
+  );
   if (!r.ok) throw Error(file);
   return r.json();
 }

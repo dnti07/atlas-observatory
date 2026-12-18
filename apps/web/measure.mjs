@@ -11,6 +11,9 @@ try {
     "Explore",
     "Fifteenth",
     "Motion",
+    "Visuals",
+    "Rankings",
+    "Ages",
   ]) {
     const page = await browser.newPage({
       viewport: { width: 1440, height: 900 },
@@ -24,7 +27,9 @@ try {
           .filter((r) => r.name.endsWith(".js"))
           .reduce((sum, r) => sum + r.decodedBodySize, 0),
         series: assets.filter(
-          (r) => r.name.includes("/data/") && !r.name.endsWith("/index.json"),
+          (r) =>
+            r.name.includes("/data/") &&
+            !new URL(r.name).pathname.endsWith("/index.json"),
         ).length,
       };
     });

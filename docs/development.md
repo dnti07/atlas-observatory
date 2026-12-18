@@ -66,3 +66,29 @@ Initial homepage JavaScript grew from 558,446 to 572,259 decoded bytes. The home
 To reproduce, serve the production export as described in [operations](operations.md), then run `node measure.mjs` from apps/web. Set TEST_URL to the local root including its trailing slash if needed. Use the same script for both builds and compare the existing routes only.
 
 Local checks passed for nine unit tests and nine Chromium scenarios, including automated accessibility checks, size gates, missing reports, a time-lapse handoff to Explore, animation preferences and gallery pause. Additional browser checks covered widths from 320 to 1440 pixels, map hit tests, actual slideshow advancement and model resets. CI runs Firefox and WebKit plus the database and container checks. The remaining performance check is a physical low-memory phone under sustained use, especially during repeated zoom and drag gestures.
+
+## 19 December 2026 · Visual studies
+
+- Expanded pipelines/ingest.py and apps/web/public/data from 16 to 32 licensed WDI series in the 18 December UTC extract. Preserved the first 16 files and their hashes. Added 130,012 observations on age, economic output, forests, energy, clean cooking, water, sanitation, immunisation, aviation, publications, emissions, internet certificates and spending. The release contains 278,250 non-null observations.
+- Updated apps/api/store.py for safe same-date additions. tests/test_release.py checks the prior manifest, duplicate imports, age shares, the display advisory and each new story's figures. Existing SQL tables support the new indicators.
+- Added Relationships, Rankings and Age structure in Visuals.tsx, Plots.tsx, analysis.ts and visuals.css. Added Sparkline.tsx to the country profile. Extended MotionMap.tsx to 15 layers. Four field notes in stories.ts link to visual analysis. Gallery.tsx, page.tsx and style.css add the illustrations and navigation. Source.tsx and quality.ts identify the R&D advisory. Trend.tsx and Visuals.tsx give keyboard users access to scrolling tables.
+- The manifest digest in next.config.mjs and core.ts versions cached data requests. measure.mjs covers the new routes. The screenshot in the README is outside the website bundle. No runtime dependencies were added.
+- Verification covers 14 Vitest cases in core.test.ts and nine Python tests. atlas.spec.ts exercises 13 browser scenarios including axis changes, ranking exclusions, playback, mobile keyboard access, automatic axe checks and route budgets. The generated profiles matched all 460,416 source cells across 218 files, including 182,166 gaps. A separate layout sweep covered seven widths from 320 to 1440 pixels. See the commit's Actions runs for the browser matrix and PostGIS checks.
+
+### Resource use
+
+Local Chromium at 1440 × 900, measured on a new browser page for each route with the procedure above. These counts describe decoded resources, excluding HTML. The comparison is with the preceding time-lapse release. The extra 37,407 bytes on Home include the larger manifest. The new chart module loads only when requested.
+
+| Route | Decoded bytes | Indicator files | Country profiles |
+| --- | ---: | ---: | ---: |
+| Home | 1,778,310 | 1 | 0 |
+| Lifespan story | 936,410 | 1 | 0 |
+| Time lapse | 960,676 | 1 | 0 |
+| Relationships | 1,168,565 | 2 | 0 |
+| Rankings | 924,205 | 1 | 0 |
+| Age structure | 893,333 | 0 | 2 |
+| Country explorer | 1,813,436 | 1 | 1 |
+
+### Open checks
+
+The 24 R&D shares above 100% remain unresolved. Check the next WDI download against the archived series for Venezuela and World for 2005–2016 before changing the display rule. Continue physical-device and screen-reader evaluation, particularly selection in dense groups of dots. The place menu and the table offer alternatives to pointing. The Python test client also reports an upstream deprecation warning for httpx. Recheck client compatibility during the next dependency update.

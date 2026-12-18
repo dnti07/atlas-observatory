@@ -1,3 +1,4 @@
+import { advisory, researchCode } from "./quality";
 import { Catalog, Data, csv } from "./core";
 import { resource } from "./resources";
 import { limits, units } from "./stories";
@@ -32,6 +33,7 @@ export default function Source({
       </small>
       <h3>{m.name}</h3>
       <p>{m.definition}</p>
+      {m.code === researchCode && <p className="advisory">{advisory}</p>}
       <p>
         <b>Reading the figures</b> · {limits[index]}
       </p>
