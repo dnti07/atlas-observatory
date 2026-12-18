@@ -67,3 +67,31 @@ it("keeps population reconstructions separate by source", () => {
       expect(values.at(-1)).toBeGreaterThanOrEqual(values[0]);
     }
 });
+import { bands, stops } from "./app/globeDraw";
+it("keeps zero, missing reports and tied values distinct when recolouring", () => {
+  const d = {
+    A: [null, 0],
+    B: [null, 0],
+    C: [null, 22],
+    D: [null, 83],
+    E: [null, null],
+  };
+  expect(bands(d, 1960).breaks).toHaveLength(0);
+  const { colors } = bands(d, 1961);
+  expect(colors.get("A")).toBe(stops[0]);
+  expect(colors.get("A")).toBe(colors.get("B"));
+  expect(colors.get("C")).not.toBe(colors.get("B"));
+  expect(colors.has("E")).toBe(false);
+});
+it("covers every experiment at both ends of its scale", () => {
+  expect(result(0, 1)).toBe("288,000 km");
+  expect(result(0, 20)).toBe("14,400 km");
+  expect(result(1, 100)).toBe("1 ms");
+  expect(result(1, 20000)).toBe("200 ms");
+  expect(result(2, 0)).toBe("10,000 survivors");
+  expect(result(2, 250)).toBe("7,500 survivors");
+  expect(result(3, 0)).toBe("0000");
+  expect(result(3, 15)).toBe("1111");
+  expect(result(4, 0)).toBe("500 nm");
+  expect(result(4, 12)).toBe("6,500 nm");
+});

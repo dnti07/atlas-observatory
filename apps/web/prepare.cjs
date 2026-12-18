@@ -1,8 +1,11 @@
-const world = require("world-atlas/countries-50m.json");
 const iso = require("i18n-iso-countries");
-for (const f of world.objects.countries.geometries)
-  f.properties.code =
-    iso.numericToAlpha3(f.id || "") || { Kosovo: "XKX" }[f.properties.name];
+function assignCodes(map) {
+  for (const f of map.objects.countries.geometries)
+    f.properties.code =
+      iso.numericToAlpha3(f.id || "") || { Kosovo: "XKX" }[f.properties.name];
+  return map;
+}
+const world = assignCodes(require("world-atlas/countries-50m.json"));
 require("fs").writeFileSync("public/world.json", JSON.stringify(world));
 const fs = require("fs");
 const index = require("./public/data/index.json");
@@ -56,3 +59,11 @@ fs.writeFileSync(
 if (menuOnly.sort().join(",") !== "CHI,GIB,TUV")
   throw Error("Review geographic coverage before publishing");
 fs.copyFileSync("../../docs/connected-world.jpg", "public/connected-world.jpg");
+fs.writeFileSync(
+  dir + "/dots.json",
+  JSON.stringify(require("./dot-map.cjs")(world, index.countries)),
+);
+fs.writeFileSync(
+  dir + "/preview.json",
+  JSON.stringify(assignCodes(require("world-atlas/countries-110m.json"))),
+);

@@ -9,6 +9,16 @@
 [![Web tests and Pages](https://github.com/dnti07/atlas-observatory/actions/workflows/pages.yml/badge.svg)](https://github.com/dnti07/atlas-observatory/actions/workflows/pages.yml)
 [![Research integrity](https://github.com/dnti07/atlas-observatory/actions/workflows/research.yml/badge.svg)](https://github.com/dnti07/atlas-observatory/actions/workflows/research.yml)
 
+## A world in motion
+
+[![ATLAS time lapse showing national internet use in 2022, with India selected](docs/motion.jpg)](https://dnti07.github.io/atlas-observatory/#Motion)
+
+[Play the maps](https://dnti07.github.io/atlas-observatory/#Motion) to see how the geography of internet use, electricity access and urbanisation changes over time. Start with India in 1990. Move the internet map forward one year. The reading changes from zero to missing. Each dot samples land and carries a national value. Choose any of the 217 economies from the menu, including places smaller than a dot.
+
+In [Worlds](https://dnti07.github.io/atlas-observatory/#Worlds), choose **Run model** to follow the geometry of an Earth measurement, a pulse crossing the seabed, survival in a hypothetical cohort, a binary counter or the stretching of a light wave. Select **Play gallery** in the reading room for a single tour of the eight museum images. The header pause control stops playback and remembers the animation preference.
+
+The map, gallery, globe and models use the browser’s own graphics APIs. [Performance notes and measurements](docs/development.md#motion-and-performance) cover both total resource use and the extra JavaScript.
+
 ## Faith, ink and empire · 1401–1500
 
 [![A Qur’an page with Arabic and Persian text in the ATLAS reading room](docs/reading-room.jpg)](https://dnti07.github.io/atlas-observatory/#Fifteenth)

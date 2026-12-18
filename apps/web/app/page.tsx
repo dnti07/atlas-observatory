@@ -1,9 +1,13 @@
 "use client";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState, useRef } from "react";
+import dynamic from "next/dynamic";
+import { useResource } from "./resources";
+import { MotionControl } from "./MotionControl";
+const MotionMap = dynamic(() => import("./MotionMap"));
 import Globe from "./Globe";
 import Trend from "./Trend";
 import Source from "./Source";
-import { read, Data, Catalog, fmt, base } from "./core";
+import { Data, Catalog, fmt, base } from "./core";
 import { stories, labels, units } from "./stories";
 
 import { Collection, History, EventPage, World } from "./Worlds";
@@ -23,10 +27,8 @@ const pages = [
 ];
 const github = "https://github.com/dnti07/atlas-observatory";
 export default function Page() {
-  const [catalog, setCatalog] = useState<Catalog>();
-  const [all, setAll] = useState<Data[]>([]);
-  const [full, loadFull] = useState(false);
-  const [error, fail] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [mapIndex, mapLayer] = useState(0);
   const [path, navigate] = useState("Home");
   const [light, theme] = useState(false);
   const [year, setYear] = useState(2022);
@@ -47,48 +49,45 @@ export default function Page() {
       navigate(
         pages.includes(route) ||
           route === "Fifteenth" ||
+          route === "Motion" ||
           worlds.some((w) => w.name === route) ||
           (/^Event[0-9]+$/.test(route) && events[+route.slice(5)]) ||
           /^Story[0-4]$/.test(route)
           ? route
           : "Home",
       );
-      if (
-        route === "Explore" ||
-        route === "Compare" ||
-        route.startsWith("Story")
-      )
-        loadFull(true);
+      setReady(true);
       search("");
     };
     sync();
     window.addEventListener("hashchange", sync);
-    read<Catalog>("data/index")
-      .then(async (c) => {
-        setCatalog(c);
-        const first = await read<Data>("data/" + c.indicators[0].code);
-        setAll([first]);
-      })
-      .catch(() => fail(true));
     return () => window.removeEventListener("hashchange", sync);
   }, []);
-  useEffect(() => {
-    if (full && catalog && all.length === 1)
-      Promise.all(
-        catalog.indicators.slice(1).map((m) => read<Data>("data/" + m.code)),
-      )
-        .then((rest) => setAll([all[0], ...rest]))
-        .catch(() => fail(true));
-  }, [catalog, all, full]);
   const world = worlds.findIndex((w) => w.name === path);
   const eventIndex = path.startsWith("Event") ? +path.slice(5) : -1;
   const story = path.startsWith("Story") ? +path.slice(-1) : -1;
   const article = stories[story];
-  const n = article ? story : index,
+  const home = path === "Home",
+    map = path === "Motion",
+    explore = path === "Explore";
+  const n = article ? story : map ? mapIndex : home ? 0 : index;
+  const needsSeries = home || explore || map || path === "Compare" || !!article;
+  const directory = useResource<Catalog>(
+    ready && (needsSeries || path === "Methods" || path === "Data")
+      ? "data/index"
+      : undefined,
+  );
+  const catalog = directory.value,
     selected = ids[0],
     c = catalog?.countries[selected];
-  const data = all[n],
-    home = path === "Home";
+  const series = useResource<Data>(
+    needsSeries && catalog ? "data/" + catalog.indicators[n].code : undefined,
+  );
+  const profile = useResource<{
+    values: Record<string, Record<number, number | null>>;
+  }>(explore ? "api/v2/" + selected : undefined);
+  const data = series.value;
+  const error = directory.failed || series.failed || profile.failed;
   function pick(id: string) {
     choose(
       [id, ...ids.filter((i) => i !== id), id === "IND" ? "BRA" : "IND"]
@@ -132,6 +131,9 @@ export default function Page() {
     <section className="list">
       <small>FIELD NOTES / 01 — 05</small>
       <h2>Stories of a connected world</h2>
+      <a className="filmLink" href="#Motion">
+        Explore three time-lapse maps <span>1960–2025 ↗</span>
+      </a>
       {stories.map(([title, question], i) => (
         <a
           className="entry"
@@ -199,7 +201,7 @@ export default function Page() {
                 (world >= 0 && p === "Worlds") ||
                 ((eventIndex >= 0 || path === "Fifteenth") &&
                   p === "History") ||
-                (article && p === "Stories")
+                ((article || map) && p === "Stories")
                   ? "page"
                   : undefined
               }
@@ -208,17 +210,20 @@ export default function Page() {
             </a>
           ))}
         </nav>
-        <button
-          aria-label="Switch theme"
-          onClick={() => {
-            theme(!light);
-            try {
-              localStorage.setItem("atlas-theme", light ? "dark" : "light");
-            } catch {}
-          }}
-        >
-          {light ? "☾" : "☼"}
-        </button>
+        <div className="preferences">
+          <MotionControl />
+          <button
+            aria-label="Switch theme"
+            onClick={() => {
+              theme(!light);
+              try {
+                localStorage.setItem("atlas-theme", light ? "dark" : "light");
+              } catch {}
+            }}
+          >
+            {light ? "☾" : "☼"}
+          </button>
+        </div>
       </header>
       <main id="content" tabIndex={-1}>
         {error && (
@@ -250,11 +255,11 @@ export default function Page() {
                   </a>
                 </div>
               </div>
-              {catalog && all[0] ? (
+              {catalog && data ? (
                 <Globe
                   catalog={catalog}
                   hero
-                  data={all[0]}
+                  data={data}
                   year={2022}
                   pick={(id) => {
                     layer(0);
@@ -278,16 +283,7 @@ export default function Page() {
                 </p>
                 <span>Open the reading room ↗</span>
               </div>
-              <div className="triptych">
-                {[317618, 455250, 453337].map((n) => (
-                  <img
-                    key={n}
-                    src={base + "/folios/" + n + ".jpg"}
-                    loading="lazy"
-                    alt=""
-                  />
-                ))}
-              </div>{" "}
+              {ready && <Triptych />}
             </a>
             <Collection />
             <section className="historyLead">
@@ -335,7 +331,22 @@ export default function Page() {
           />
         )}
         {eventIndex >= 0 && <EventPage index={eventIndex} />}
-        {!home && !catalog && !error && <p>Loading catalogue…</p>}
+        {!home && needsSeries && !data && !error && (
+          <p role="status">Loading observations…</p>
+        )}
+        {map && catalog && (
+          <MotionMap
+            catalog={catalog}
+            data={data}
+            index={mapIndex}
+            layer={mapLayer}
+            open={(id, y) => {
+              layer(mapIndex);
+              setYear(y);
+              pick(id);
+            }}
+          />
+        )}
         {catalog && c && (
           <>
             {path === "Explore" && (
@@ -400,7 +411,15 @@ export default function Page() {
                     >
                       {l}
                       <strong>
-                        {all[i] ? fmt(all[i][selected]?.[year - 1960]) : "…"}
+                        {profile.value
+                          ? fmt(
+                              profile.value.values[
+                                catalog.indicators[i].code
+                              ]?.[year],
+                            )
+                          : profile.failed
+                            ? "Unavailable"
+                            : "…"}
                       </strong>
                       <span>{units[i]}</span>
                     </button>
@@ -478,6 +497,15 @@ export default function Page() {
                 <a href={"#" + worlds[[1, 1, 2, 3, 0][story]].name}>
                   Historical context &amp; experiment ↗
                 </a>
+                {[0, 1, 4].includes(story) && (
+                  <a
+                    href="#Motion"
+                    className="storyFilm"
+                    onClick={() => mapLayer(story)}
+                  >
+                    View the {labels[story].toLowerCase()} time lapse ↗
+                  </a>
+                )}
                 <h3>Where the measure stops</h3>
                 <p>{article[4]}</p>
                 <div className="row">
@@ -556,6 +584,17 @@ export default function Page() {
                   marks selection or hover. Homepage arcs are illustrative and
                   do not represent measured links.
                 </p>
+                <h3>Time-lapse maps</h3>
+                <p>
+                  The <a href="#Motion">animated maps</a> use a fixed scale from
+                  0 to 100 percent. Each dot samples a polygon on a Natural
+                  Earth projection. Dots show land, so a large country covers
+                  more space regardless of population. A dot carries the
+                  national value for that year. The region menu includes
+                  economies too small for the grid. Colours fade between
+                  observations for readability. The numerical readouts always
+                  use reported years.
+                </p>
                 <h3>From source to screen</h3>
                 <p>
                   We parse published figures as numbers, keep missing years
@@ -580,10 +619,11 @@ export default function Page() {
                   </a>
                   . Simplified{" "}
                   <a href="https://www.naturalearthdata.com/">Natural Earth</a>{" "}
-                  boundaries via world-atlas are illustrative. Use the country
-                  menu for tiny or unmatched territories. The map matches 214
-                  economy codes. Use the menu for the Channel Islands, Gibraltar
-                  and Tuvalu.{" "}
+                  boundaries via world-atlas are illustrative. The globe draws
+                  the 1:110m preview while moving, then restores the 1:50m
+                  boundaries used for selection. Use the country menu for tiny
+                  or unmatched territories. The map matches 214 economy codes.
+                  Use the menu for the Channel Islands, Gibraltar and Tuvalu.{" "}
                   <a href={base + "/api/v2/geography.json"}>
                     Inspect the boundary audit ↗
                   </a>
@@ -643,6 +683,37 @@ export default function Page() {
         <a href="#About">About ATLAS</a>
         <a href={github}>GitHub ↗</a>
       </footer>
+    </div>
+  );
+}
+
+function Triptych() {
+  const el = useRef<HTMLDivElement>(null);
+  const [near, show] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          show(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "0px" },
+    );
+    observer.observe(el.current!);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={el} className="triptych">
+      {near &&
+        [317618, 455250, 453337].map((n) => (
+          <img
+            key={n}
+            src={base + "/folios/" + n + ".jpg"}
+            loading="lazy"
+            alt=""
+          />
+        ))}
     </div>
   );
 }

@@ -45,3 +45,24 @@ The [Volume II browser run](https://github.com/dnti07/atlas-observatory/actions/
 - Refresh with Python 3.11+ and curl from the repository root using `python pipelines/historical.py`. Review the public/historical.json diff against the linked table before release. Extraction checks headings, row length, benchmark count and published extrema. A changed upstream layout requires a parser review.
 - Local production build passed with the Pages path, seven Vitest checks and six Chromium scenarios including the resource budget and automated accessibility checks. Reviewed screenshots at 390 and 1440 pixels. See GitHub Actions for cross-browser and database results.
 - The images use museum web derivatives. Zoom enlarges the available pixels. Records with broad dates can overlap adjacent centuries. External catalogues may limit automated requests. The next editorial check is a specialist review of transliteration and date ranges, followed by a physical-device screen reader pass.
+
+## Motion and performance
+
+18 December 2026 · added the time-lapse view, five illustrated models, a single-pass artwork tour and camera easing. Changed the rendering path in Globe.tsx and globeDraw.ts, asset loading in resources.ts and page.tsx, and playback in MotionControl.tsx, Trend.tsx, Gallery.tsx and Worlds.tsx. MotionMap.tsx, Illustration.tsx and their styles contain the new figures. prepare.cjs and dot-map.cjs generate the two new geographic assets.
+
+Measurements compare the [previous release](https://github.com/dnti07/atlas-observatory/commit/d9e4d4f8b03ffb64528b5a8e40b879ab1317016c) and this build on the same machine. Each route used a fresh Chromium context at 1440 × 900. Values are decoded resource bytes at network idle, excluding the HTML document. Compression, browser caches, device speed and viewport height affect real visits. A taller screen can trigger the manuscript preview earlier.
+
+| Route | Before | After |
+| --- | ---: | ---: |
+| Home | 2,002,048 | 1,740,903 |
+| Lifespan story | 2,917,857 | 899,003 |
+| Compare | 2,917,857 | 871,368 |
+| Explore | 3,677,357 | 1,757,409 |
+| Reading room | 1,730,342 | 1,581,500 |
+| Motion | New | 923,235 |
+
+Initial homepage JavaScript grew from 558,446 to 572,259 decoded bytes. The homepage resource gate is now 2.3 MB, down from 4 MB. A separate 1.15 MB story gate catches unwanted indicator, map or gallery loads. In a synthetic 45-interval pointer drag, the median animation frame interval changed from 117 to 17 ms and the 95th percentile from 133 to 33 ms. These are diagnostic measurements from one environment. The test measures animation callbacks, not display hardware.
+
+To reproduce, serve the production export as described in [operations](operations.md), then run `node measure.mjs` from apps/web. Set TEST_URL to the local root including its trailing slash if needed. Use the same script for both builds and compare the existing routes only.
+
+Local checks passed for nine unit tests and nine Chromium scenarios, including automated accessibility checks, size gates, missing reports, a time-lapse handoff to Explore, animation preferences and gallery pause. Additional browser checks covered widths from 320 to 1440 pixels, map hit tests, actual slideshow advancement and model resets. CI runs Firefox and WebKit plus the database and container checks. The remaining performance check is a physical low-memory phone under sustained use, especially during repeated zoom and drag gestures.

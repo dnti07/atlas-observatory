@@ -1,4 +1,5 @@
-import { Catalog, Data, csv, read } from "./core";
+import { Catalog, Data, csv } from "./core";
+import { resource } from "./resources";
 import { limits, units } from "./stories";
 import { useState } from "react";
 export default function Source({
@@ -12,7 +13,7 @@ export default function Source({
     [error, fail] = useState(false);
   async function download() {
     try {
-      const data = await read<Data>("data/" + m.code);
+      const data = await resource<Data>("data/" + m.code);
       const a = document.createElement("a");
       a.href = URL.createObjectURL(
         new Blob([csv(data, m, catalog.retrieved)], { type: "text/csv" }),

@@ -1,3 +1,4 @@
+import { usePause } from "./MotionControl";
 import { useState, useEffect } from "react";
 import { Catalog, Data, fmt, years, rows } from "./core";
 export function Timeline({
@@ -39,6 +40,7 @@ export default function Trend({
 }) {
   const [baseline, baseYear] = useState(2000);
   const [playing, play] = useState(false);
+  usePause(play);
   useEffect(() => {
     if (!playing) return;
     if (year >= 2025) {
@@ -102,7 +104,9 @@ export default function Trend({
             <path
               stroke="currentColor"
               strokeDasharray="3 5"
-              d={"M" + x(year - 1960) + " 0v180"}
+              className="sightline"
+              style={{ transform: "translateX(" + x(year - 1960) + "px)" }}
+              d="M0 0v180"
             />
             {ids.map((c, j) => (
               <g key={c} fill={colors[j]} stroke={colors[j]}>

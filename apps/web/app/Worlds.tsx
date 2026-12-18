@@ -1,10 +1,15 @@
-import { useState } from "react";
+import { usePause } from "./MotionControl";
+import dynamic from "next/dynamic";
+import { useState, useEffect, useRef } from "react";
 import { Plate } from "./Century";
 import { folios } from "./folios";
 import { events, worlds, chronology, firstFolio } from "./chronicle";
 import { base } from "./core";
 import { fmt } from "./core";
 
+const Illustration = dynamic(() => import("./Illustration"), {
+  loading: () => <div style={{ aspectRatio: "520/254" }} />,
+});
 export function Seal({ id, phase = 0 }: { id: number; phase?: number }) {
   return (
     <svg
@@ -117,7 +122,7 @@ const specs = [
     20000,
     100,
     6500,
-    "A device sends data to a router. At a landing station, optical equipment sends pulses through fibre. The far end receives them and a reply travels back. Assume 200,000 km/s in glass. Twice the path length divided by speed gives the propagation time. Switching, queues and detours add delay.",
+    "A device sends data to a router. At a landing station, optical equipment sends pulses through fibre. The far end receives them and a reply travels back. Assume 200,000 km/s in glass. Twice the path length divided by speed gives the propagation time. Switching, queues and detours add delay. The animation slows the journey for display.",
   ],
   [
     "Reading a survival rate",
@@ -127,7 +132,7 @@ const specs = [
     250,
     1,
     35,
-    "Imagine 10,000 births facing the same under-five mortality risk. Multiply that risk by 10,000 and subtract the expected deaths. This model uses a hypothetical rate. The country explorer reports the published estimates.",
+    "Each mark represents ten births. Imagine 10,000 births facing the same under-five mortality risk. Multiply that risk by 10,000 and subtract the expected deaths. This model uses a hypothetical rate. The country explorer reports the published estimates.",
   ],
   [
     "Four bits of memory",
@@ -147,7 +152,7 @@ const specs = [
     12,
     0.1,
     6,
-    "Start with a spectral line emitted at 500 nanometres. Multiply its wavelength by (1 + z). As redshift increases, the line moves into the infrared. This model represents wavelength alone and does not infer an age or distance.",
+    "The two traces share a horizontal scale. Start with a spectral line emitted at 500 nanometres. Multiply its wavelength by (1 + z). As redshift increases, the line moves into the infrared. This model represents wavelength alone and does not infer an age or distance.",
   ],
 ] as const;
 export function result(id: number, v: number) {
@@ -161,10 +166,44 @@ export function result(id: number, v: number) {
 }
 function Experiment({ id }: { id: number }) {
   const [title, label, unit, min, max, step, start, text] = specs[id];
-  const [v, set] = useState<number>(start);
+  const [v, value] = useState<number>(start);
+  const [running, run] = useState(false);
+  const w = worlds[id];
+  const stage = useRef<HTMLElement>(null);
+  function set(n: number) {
+    run(false);
+    value(n);
+  }
+  usePause(run);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      stage.current?.classList.toggle("asleep", !entry.isIntersecting);
+      if (!entry.isIntersecting) run(false);
+    });
+    observer.observe(stage.current!);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!running) return;
+    if (v >= max) {
+      run(false);
+      return;
+    }
+    const t = window.setTimeout(
+      () => value(Math.min(max, Math.round((v + step) * 10) / 10)),
+      Math.max(40, (8000 * step) / (max - min)),
+    );
+    return () => window.clearTimeout(t);
+  }, [v, running, step, max, min]);
   return (
-    <section className="experiment split">
-      <div>
+    <section ref={stage} className="experiment">
+      <div className="worldhead">
+        <a href="#Worlds">← Collection</a>
+        <h1>{w.name}</h1>
+        <h3>{w.title}</h3>
+        <p>{w.intro}</p>
+      </div>
+      <div className="modelText">
         <small>INTERACTIVE STUDY &nbsp; / &nbsp; MODEL</small>
         <h2>{title}</h2>
         <p>{text}</p>
@@ -180,6 +219,7 @@ function Experiment({ id }: { id: number }) {
         )}
       </div>
       <div className="instrument">
+        <Illustration id={id} v={v} />
         <small>
           {
             [
@@ -191,7 +231,7 @@ function Experiment({ id }: { id: number }) {
             ][id]
           }
         </small>
-        <output aria-live="polite">{result(id, v)}</output>
+        <output aria-live={running ? "off" : "polite"}>{result(id, v)}</output>
         {id === 3 && (
           <div className="row">
             {[8, 4, 2, 1].map((bit) => (
@@ -217,7 +257,17 @@ function Experiment({ id }: { id: number }) {
             onChange={(e) => set(+e.target.value)}
           />
         </label>
-        <button onClick={() => set(start)}>Reset</button>
+        <div className="modelButtons">
+          <button
+            onClick={() => {
+              if (v >= max) value(min);
+              run(!running);
+            }}
+          >
+            {running ? "Pause model" : v >= max ? "Replay model" : "Run model"}
+          </button>
+          <button onClick={() => set(start)}>Reset</button>
+        </div>
       </div>
     </section>
   );
@@ -394,15 +444,6 @@ export function World({ id, open }: { id: number; open: (n: number) => void }) {
   const w = worlds[id];
   return (
     <>
-      <div className="worldhead split">
-        <div>
-          <a href="#Worlds">← Collection</a>
-          <h1>{w.name}</h1>
-          <h3>{w.title}</h3>
-          <p>{w.intro}</p>
-        </div>
-        <Seal id={id} />
-      </div>
       <Experiment key={id} id={id} />
       <div className="row">
         <a className="cta" href="#Explore" onClick={() => open(w.metric)}>

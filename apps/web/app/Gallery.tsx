@@ -1,4 +1,5 @@
-import { useState, useRef } from "react";
+import { allowMotion, usePause } from "./MotionControl";
+import { useState, useRef, useEffect } from "react";
 import { base } from "./core";
 import { folios, type Folio } from "./folios";
 import { firstFolio } from "./chronicle";
@@ -124,8 +125,29 @@ export function Gallery() {
   const [index, show] = useState(1);
   const { f, i } = gallery[index];
   const start = useRef(0);
-  const turn = (d: number) =>
+  const stage = useRef<HTMLDivElement>(null);
+  const [playing, play] = useState(false);
+  const remaining = useRef(0);
+  usePause(play);
+  function turn(d: number) {
+    play(false);
     show((index + gallery.length + d) % gallery.length);
+  }
+  useEffect(() => {
+    if (!playing) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) play(false);
+    });
+    observer.observe(stage.current!);
+    const timeout = window.setTimeout(() => {
+      if (--remaining.current > 0) show((index + 1) % gallery.length);
+      else play(false);
+    }, 7000);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timeout);
+    };
+  }, [playing, index]);
   return (
     <section
       className="salon"
@@ -158,9 +180,7 @@ export function Gallery() {
             onClick={() =>
               document.querySelector(".artbook")?.scrollIntoView({
                 block: "start",
-                behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-                  ? "instant"
-                  : "smooth",
+                behavior: allowMotion() ? "smooth" : "instant",
               })
             }
           >
@@ -168,9 +188,11 @@ export function Gallery() {
           </button>
         </div>
       </div>
-      <div className="artStage">
+      <div className="artStage" ref={stage} data-playing={playing}>
         <div
           className="artMount"
+          onClickCapture={() => play(false)}
+          onFocus={() => play(false)}
           onTouchStart={(e) => (start.current = e.touches[0].clientX)}
           onTouchEnd={(e) => {
             if ((e.target as HTMLElement).closest("dialog")) return;
@@ -193,7 +215,7 @@ export function Gallery() {
           <button aria-label="Previous artwork" onClick={() => turn(-1)}>
             ←
           </button>
-          <div aria-live="polite">
+          <div aria-live={playing ? "off" : "polite"}>
             <small>
               {num(index + 1)} / {num(gallery.length)} &nbsp; · &nbsp;{" "}
               {f.tradition}
@@ -214,15 +236,26 @@ export function Gallery() {
               key={k}
               aria-label={"View " + f.title}
               aria-pressed={index === k}
-              onClick={() => show(k)}
+              onClick={() => turn(k - index)}
             >
               <img src={path(f)} alt="" />
             </button>
           ))}
         </div>
-        <span className="museum">
-          The Met · Open Access · Select artwork to magnify
-        </span>
+        <div className="galleryFoot">
+          <span className="museum">
+            The Met · Open Access · Select artwork to magnify
+          </span>
+          <button
+            className="showSlides"
+            onClick={() => {
+              remaining.current = gallery.length;
+              play(!playing);
+            }}
+          >
+            {playing ? "Pause gallery" : "Play gallery"}
+          </button>
+        </div>
       </div>
     </section>
   );

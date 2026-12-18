@@ -1,0 +1,55 @@
+.study {
+  color: #eac481;
+  background: radial-gradient(ellipse at top, #1c3041, #0c141f);
+  display: block;
+  width: 100%;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+.study text {
+  font:
+    17px "IBM Plex Mono",
+    monospace;
+  fill: #efe5d0;
+  stroke: none;
+}
+.study .bit {
+  font:
+    60px "IBM Plex Mono",
+    monospace;
+  fill: currentColor;
+}
+.study .idle {
+  color: #90a3b2;
+}
+.study .enabled {
+  color: #ffdc90;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .signal {
+    animation: travel 2s linear alternate infinite;
+  }
+  .crest {
+    animation: travel 7s linear infinite;
+  }
+  .charge {
+    animation: flow 0.95s linear infinite;
+  }
+  .enabled,
+  .idle {
+    transition: color 0.2s;
+  }
+  @keyframes travel {
+    from {
+      stroke-dashoffset: 0;
+    }
+    to {
+      stroke-dashoffset: -96;
+    }
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -32;
+    }
+  }
+}
