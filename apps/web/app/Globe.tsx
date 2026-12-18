@@ -1,0 +1,249 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  geoOrthographic,
+  geoPath,
+  geoGraticule10,
+  geoContains,
+  geoDistance,
+} from "d3-geo";
+import { feature } from "topojson-client";
+import type { FeatureCollection } from "geojson";
+import { Catalog, Data, fmt, read } from "./core";
+
+const stops = ["#193d62", "#225987", "#3480ab", "#61aecf", "#a5e4f6"];
+const grid = geoGraticule10();
+const clamp = (v: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, v));
+export default function Globe({
+  catalog,
+  data,
+  year,
+  pick,
+  hero = false,
+  active,
+}: {
+  catalog: Catalog;
+  data: Data;
+  year: number;
+  pick: (id: string) => void;
+  hero?: boolean;
+  active?: string;
+}) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [land, setLand] = useState<FeatureCollection>();
+  const [error, setError] = useState(false);
+  const [angle, rotate] = useState([44, 24]);
+  const [zoom, scale] = useState(1);
+  const [hover, setHover] = useState("");
+  const drag = useRef<number[]>([]);
+  const [lon, lat] = angle;
+  const projection = geoOrthographic()
+    .translate([350, 350])
+    .scale(316 * zoom)
+    .rotate([-lon, -lat]);
+  const values = Object.values(data)
+    .flatMap((v) => v[year - 1990] ?? [])
+    .sort((a, b) => a - b);
+  const breaks = [0.2, 0.4, 0.6, 0.8].map(
+    (q) => values[Math.floor(values.length * q)],
+  );
+  useEffect(() => {
+    read<any>("world")
+      .then((w) =>
+        setLand(
+          feature(w, w.objects.countries) as unknown as FeatureCollection,
+        ),
+      )
+      .catch(() => setError(true));
+  }, []);
+  useEffect(() => {
+    if (active) {
+      const c = catalog.countries[active];
+      if (c.lon && c.lat) rotate([+c.lon, +c.lat]);
+    }
+  }, [active, catalog]);
+  useEffect(() => {
+    const ctx = canvas.current?.getContext("2d");
+    if (!ctx || !land) return;
+    ctx.setTransform(1.5, 0, 0, 1.5, 0, 0);
+    ctx.clearRect(0, 0, 700, 700);
+    const path = geoPath(projection, ctx);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(350, 350, 316 * zoom, 0, Math.PI * 2);
+    ctx.shadowBlur = 44;
+    ctx.shadowColor = "#3b98ee99";
+    ctx.fillStyle = "#061a33";
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.clip();
+    ctx.beginPath();
+    path(grid);
+    ctx.strokeStyle = "#558fc44a";
+    ctx.lineWidth = 0.65;
+    ctx.stroke();
+    for (const f of land.features) {
+      const id = f.properties?.code,
+        v = data[id]?.[year - 1990];
+      ctx.beginPath();
+      path(f);
+      ctx.fillStyle =
+        id && (id === hover || id === active)
+          ? "#edce97"
+          : v == null
+            ? "#364559"
+            : stops[breaks.filter((b) => v > b).length];
+      ctx.fill();
+      ctx.strokeStyle = "#091b31";
+      ctx.lineWidth = 0.55;
+      ctx.stroke();
+    }
+    const shade = ctx.createRadialGradient(287, 260, 40, 350, 350, 316 * zoom);
+    shade.addColorStop(0, "#ffffff00");
+    shade.addColorStop(0.83, "#00123328");
+    shade.addColorStop(0.97, "#00102f88");
+    shade.addColorStop(1, "#89d8ffbb");
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, 700, 700);
+    if (hero) {
+      const cities = [
+        [77, 28],
+        [0, 51],
+        [139, 35],
+        [31, 30],
+        [103, 1],
+        [36, -1],
+        [46, 24],
+        [116, 40],
+        [2, 48],
+        [90, 23],
+        [29, 41],
+        [18, -34],
+        [73, 19],
+        [55, 25],
+        [-74, 41],
+      ];
+      const visible = cities
+        .filter((c) => geoDistance(c as [number, number], [lon, lat]) < 1.5)
+        .map((c) => projection(c as [number, number])!);
+      visible.forEach(([x, y], i) => {
+        const [u, v] = visible[(i + 3) % visible.length];
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(
+          (x + u) / 2,
+          (y + v) / 2 - Math.hypot(x - u, y - v) * 0.32,
+          u,
+          v,
+        );
+        ctx.strokeStyle = "#ffefcda6";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x, y, 3, 0, 7);
+        ctx.shadowColor = "#ffd388";
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = "#fff0bb";
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+    }
+    ctx.restore();
+  }, [land, lon, lat, zoom, year, data, hover, active, hero]);
+  function hit(e: React.PointerEvent) {
+    const box = e.currentTarget.getBoundingClientRect(),
+      p: [number, number] = [
+        ((e.clientX - box.left) * 700) / box.width,
+        ((e.clientY - box.top) * 700) / box.height,
+      ];
+    if (Math.hypot(p[0] - 350, p[1] - 350) > 316 * zoom) return "";
+    const point = projection.invert!(p);
+    const id =
+      point &&
+      land?.features.find((f) => geoContains(f, point))?.properties?.code;
+    return catalog.countries[id] ? id : "";
+  }
+  return (
+    <div className="planet">
+      <canvas
+        ref={canvas}
+        width="1050"
+        height="1050"
+        aria-label="Rotating country map. Drag to turn or select by country name in Explore."
+        role="img"
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          drag.current = [e.clientX, e.clientY, lon, lat];
+          setHover("");
+        }}
+        onPointerMove={(e) => {
+          if (!drag.current.length) {
+            setHover(hit(e));
+            return;
+          }
+          const [x, y, a, b] = drag.current,
+            k = 130 / e.currentTarget.clientWidth / zoom;
+          rotate([
+            a - (e.clientX - x) * k,
+            clamp(b + (e.clientY - y) * k, -89, 89),
+          ]);
+        }}
+        onPointerLeave={() => setHover("")}
+        onPointerCancel={() => (drag.current = [])}
+        onPointerUp={(e) => {
+          const [x, y] = drag.current;
+          drag.current = [];
+          if (Math.hypot(e.clientX - x, e.clientY - y) < 6) {
+            const id = hit(e);
+            if (id) pick(id);
+          }
+        }}
+      />
+      <div className="zoom">
+        <button
+          aria-label="Zoom in"
+          onClick={() => scale(clamp(zoom + 0.4, 1, 5))}
+        >
+          +
+        </button>
+        <button
+          aria-label="Zoom out"
+          onClick={() => scale(clamp(zoom - 0.4, 1, 5))}
+        >
+          −
+        </button>
+      </div>
+      <small>
+        {error
+          ? "Map unavailable · use country menu"
+          : hover
+            ? catalog.countries[hover].name +
+              " · " +
+              fmt(data[hover]?.[year - 1990])
+            : hero
+              ? "Internet use · " + year + " / Illustrative arcs"
+              : "Drag to rotate · Select a country"}
+      </small>
+      {!hero && (
+        <div className="key">
+          {values.length ? (
+            <>
+              Low{" "}
+              {stops.map((c, i) => (
+                <span
+                  key={c}
+                  style={{ background: c }}
+                  title={i ? "Above " + fmt(breaks[i - 1]) : "Lowest fifth"}
+                />
+              ))}{" "}
+              High · annual fifths
+            </>
+          ) : (
+            "No observations"
+          )}{" "}
+          · Grey missing · Gold selected
+        </div>
+      )}
+    </div>
+  );
+}

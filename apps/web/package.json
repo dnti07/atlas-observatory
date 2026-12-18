@@ -1,0 +1,37 @@
+{
+  "name": "atlas-observatory",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "vitest run core.test.ts",
+    "build": "next build --webpack",
+    "dev": "next dev --webpack",
+    "prebuild": "node prepare.cjs",
+    "predev": "node prepare.cjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "d3-geo": "^3.1.2",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "topojson-client": "^3.1.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/d3-geo": "^3.1.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/topojson-client": "^3.1.5",
+    "i18n-iso-countries": "^7.14.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "world-atlas": "^2.0.2"
+  }
+}

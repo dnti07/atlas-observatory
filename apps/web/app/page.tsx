@@ -1,0 +1,499 @@
+"use client";
+import { useEffect, useState } from "react";
+import Globe from "./Globe";
+import Trend from "./Trend";
+import Source from "./Source";
+import { read, Data, Catalog, fmt, base } from "./core";
+import { stories, labels, units } from "./stories";
+
+const pages = [
+  "Home",
+  "Explore",
+  "Compare",
+  "Stories",
+  "Data",
+  "Methods",
+  "About",
+];
+const github = "https://github.com/dnti07/atlas-observatory";
+export default function Page() {
+  const [catalog, setCatalog] = useState<Catalog>();
+  const [all, setAll] = useState<Data[]>([]);
+  const [error, fail] = useState(false);
+  const [path, navigate] = useState("Home");
+  const [light, theme] = useState(false);
+  const [year, setYear] = useState(2022);
+  const [ids, choose] = useState(["IND", "BRA"]);
+  const [index, layer] = useState(0);
+  const [q, search] = useState("");
+  useEffect(() => {
+    const sync = () => {
+      const route = location.hash.slice(1);
+      navigate(
+        pages.includes(route) || /^Story[0-4]$/.test(route) ? route : "Home",
+      );
+      window.scrollTo(0, 0);
+      search("");
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    read<Catalog>("data/index")
+      .then(async (c) => {
+        setCatalog(c);
+        const first = await read<Data>("data/" + c.indicators[0].code);
+        setAll([first]);
+        const rest = await Promise.all(
+          c.indicators.slice(1).map((m) => read<Data>("data/" + m.code)),
+        );
+        setAll([first, ...rest]);
+      })
+      .catch(() => fail(true));
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  const story = path.startsWith("Story") ? +path.slice(-1) : -1;
+  const article = stories[story];
+  const n = article ? story : index,
+    selected = ids[0],
+    c = catalog?.countries[selected];
+  const data = all[n],
+    home = path === "Home";
+  function pick(id: string) {
+    choose(
+      [id, ...ids.filter((i) => i !== id), id === "IND" ? "BRA" : "IND"]
+        .filter((v, i, a) => a.indexOf(v) === i)
+        .slice(0, ids.length),
+    );
+    location.hash = "Explore";
+  }
+  const options = (pos: number) =>
+    catalog &&
+    Object.keys(catalog.countries)
+      .sort((a, b) =>
+        catalog.countries[a].name.localeCompare(
+          catalog.countries[b].name,
+          "en",
+        ),
+      )
+      .map((k) => (
+        <option
+          key={k}
+          value={k}
+          disabled={pos >= 0 && ids.includes(k) && ids[pos] !== k}
+        >
+          {catalog.countries[k].name}
+        </option>
+      ));
+  const metric = (
+    <select
+      aria-label="Indicator"
+      value={index}
+      onChange={(e) => layer(+e.target.value)}
+    >
+      {labels.map((l, i) => (
+        <option key={l} value={i}>
+          {l}
+        </option>
+      ))}
+    </select>
+  );
+  const list = (
+    <section className="list">
+      <small>FIELD NOTES / 01 — 05</small>
+      <h2>Stories of a connected world</h2>
+      {stories.map(([title, question], i) => (
+        <a
+          className="entry"
+          key={title}
+          href={"#Story" + i}
+          onClick={() => setYear(2022)}
+        >
+          <small>0{i + 1}</small>
+          <div>
+            <h3>{title}</h3>
+            <p>{question}</p>
+          </div>
+          <span>↗</span>
+        </a>
+      ))}
+    </section>
+  );
+  return (
+    <div className={light ? "light site" : "site"}>
+      <header>
+        <a className="brand" href="#Home">
+          <svg
+            viewBox="0 0 40 40"
+            width="36"
+            aria-hidden="true"
+            stroke="currentColor"
+            fill="none"
+          >
+            <circle cx="20" cy="20" r="17" />
+            <ellipse
+              cx="20"
+              cy="20"
+              rx="8"
+              ry="17"
+              transform="rotate(30 20 20)"
+            />
+            <ellipse
+              cx="20"
+              cy="20"
+              rx="19"
+              ry="6"
+              transform="rotate(-24 20 20)"
+            />
+          </svg>
+          ATLAS
+        </a>
+        <nav>
+          {pages.slice(1).map((p) => (
+            <a
+              key={p}
+              href={"#" + p}
+              aria-current={
+                path === p || (article && p === "Stories") ? "page" : undefined
+              }
+            >
+              {p}
+            </a>
+          ))}
+        </nav>
+        <button aria-label="Switch theme" onClick={() => theme(!light)}>
+          {light ? "☾" : "☼"}
+        </button>
+      </header>
+      <main>
+        {error && (
+          <p role="alert">
+            Some files failed to load.{" "}
+            <button onClick={() => location.reload()}>Retry</button>
+          </p>
+        )}
+        {home && (
+          <>
+            <section className="hero split">
+              <div>
+                <small className="eyebrow">
+                  01 &nbsp; / &nbsp; CONNECTED WORLD
+                </small>
+                <h1>
+                  The world is more <em>connected</em> than it appears.
+                </h1>
+                <p>
+                  Explore the systems, discoveries and forces shaping human
+                  civilisation.
+                </p>
+                <div className="row">
+                  <a className="cta" href="#Explore">
+                    Explore the World &nbsp; ↗
+                  </a>
+                  <a href="#Story0" onClick={() => setYear(2022)}>
+                    Discover a Story →
+                  </a>
+                </div>
+              </div>
+              {catalog && all[0] ? (
+                <Globe
+                  catalog={catalog}
+                  hero
+                  data={all[0]}
+                  year={2022}
+                  pick={(id) => {
+                    layer(0);
+                    setYear(2022);
+                    pick(id);
+                  }}
+                />
+              ) : (
+                <div className="loading">Loading Earth…</div>
+              )}
+            </section>
+            {list}
+            <section className="split callout">
+              <h2>What changed in your lifetime?</h2>
+              <div>
+                <p>
+                  Trace a single measure across three places, year by year. Look
+                  for the gaps as well as the turning points.
+                </p>
+                <a href="#Compare">Open comparison studio ↗</a>
+              </div>
+            </section>
+          </>
+        )}
+        {path === "Stories" && list}
+        {!home && !catalog && !error && <p>Loading catalogue…</p>}
+        {catalog && c && (
+          <>
+            {path === "Explore" && (
+              <>
+                <div className="row">
+                  <small>COUNTRY EXPLORER</small>
+                  <select
+                    aria-label="Country"
+                    value={selected}
+                    onChange={(e) => pick(e.target.value)}
+                  >
+                    {options(-1)}
+                  </select>
+                  {metric}
+                </div>
+                <section className="split">
+                  <div>
+                    <h2>{c.name}</h2>
+                    <p>
+                      {c.region} {c.capital && " / Capital · " + c.capital}
+                    </p>
+                    <h3>{labels[n]}</h3>
+                    {data && (
+                      <Trend
+                        catalog={catalog}
+                        data={data}
+                        ids={[selected]}
+                        year={year}
+                        set={setYear}
+                        unit={units[n]}
+                      />
+                    )}
+                  </div>
+                  {data && (
+                    <Globe
+                      catalog={catalog}
+                      data={data}
+                      active={selected}
+                      year={year}
+                      pick={pick}
+                    />
+                  )}
+                </section>
+                <div className="row">
+                  <a className="cta" href="#Compare">
+                    Compare places ↗
+                  </a>
+                  <a href={"#Story" + (n < 5 ? n : 0)}>Read a story →</a>
+                </div>
+                <h2>Profile · {year}</h2>
+                <div className="profile">
+                  {labels.map((l, i) => (
+                    <button
+                      key={l}
+                      onClick={() => {
+                        layer(i);
+                        window.scrollTo(0, 0);
+                      }}
+                    >
+                      {l}
+                      <strong>
+                        {all[i] ? fmt(all[i][selected]?.[year - 1990]) : "…"}
+                      </strong>
+                      <span>{units[i]}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            {path === "Compare" && (
+              <>
+                <small>COMPARISON STUDIO</small>
+                <h2>Across borders</h2>
+                <div className="row">
+                  {metric}
+                  {ids.map((id, j) => (
+                    <select
+                      aria-label={"Place " + (j + 1)}
+                      key={j}
+                      value={id}
+                      onChange={(e) =>
+                        choose(
+                          ids.map((k, i) => (i === j ? e.target.value : k)),
+                        )
+                      }
+                    >
+                      {options(j)}
+                    </select>
+                  ))}
+                  <button
+                    onClick={() =>
+                      choose(
+                        ids.length === 3
+                          ? ids.slice(0, 2)
+                          : [
+                              ...ids,
+                              ["WLD", "JPN", "IND"].find(
+                                (k) => !ids.includes(k),
+                              )!,
+                            ],
+                      )
+                    }
+                  >
+                    {ids.length === 3 ? "Remove third" : "+ Add place"}
+                  </button>
+                </div>
+                <h3>{labels[n]}</h3>
+                <p>
+                  Read the same year across all places. Check differences in
+                  definitions and reporting before interpreting gaps.
+                </p>
+              </>
+            )}
+            {article && (
+              <article>
+                <small>STORY 0{story + 1} / CONNECTED WORLD</small>
+                <h2>{article[0]}</h2>
+                <h3>{article[1]}</h3>
+                <p>{article[2]}</p>
+                <p>{article[3]}</p>
+              </article>
+            )}
+            {(article || path === "Compare") && data && (
+              <div className="chart">
+                <Trend
+                  catalog={catalog}
+                  data={data}
+                  ids={article ? article.slice(5) : ids}
+                  year={year}
+                  set={setYear}
+                  unit={units[n]}
+                />
+              </div>
+            )}
+            {article && (
+              <article>
+                <h3>Where the measure stops</h3>
+                <p>{article[4]}</p>
+                <div className="row">
+                  <a
+                    href="#Compare"
+                    onClick={() => {
+                      layer(n);
+                      choose(article.slice(5));
+                    }}
+                  >
+                    Try other countries ↗
+                  </a>
+                  <a href={"#Story" + ((story + 1) % 5)}>Next story →</a>
+                </div>
+              </article>
+            )}
+            {(article || path === "Compare" || path === "Explore") && (
+              <Source catalog={catalog} index={n} />
+            )}
+            {path === "Data" && (
+              <>
+                <small>WORLD DEVELOPMENT INDICATORS</small>
+                <h2>Data library</h2>
+                <input
+                  type="search"
+                  aria-label="Search indicators"
+                  placeholder="Search by topic, code or source"
+                  value={q}
+                  onChange={(e) => search(e.target.value)}
+                />
+                {catalog.indicators.map(
+                  (m, i) =>
+                    (labels[i] + m.name + m.source + m.code)
+                      .toLowerCase()
+                      .includes(q.trim().toLowerCase()) && (
+                      <details key={m.code}>
+                        <summary>
+                          {labels[i]} · {m.first}–{m.last}
+                        </summary>
+                        <a href="#Explore" onClick={() => layer(i)}>
+                          Map this indicator ↗
+                        </a>
+                        <Source index={i} catalog={catalog} />
+                      </details>
+                    ),
+                )}
+                {!catalog.indicators.some((m, i) =>
+                  (labels[i] + m.name + m.source + m.code)
+                    .toLowerCase()
+                    .includes(q.trim().toLowerCase()),
+                ) && <p>No matching indicators.</p>}
+              </>
+            )}
+            {path === "Methods" && (
+              <article>
+                <small>METHODS / {catalog.retrieved}</small>
+                <h2>Follow the evidence</h2>
+                <p>
+                  We extract annual values from World Bank World Development
+                  Indicators for 1990–2025. The snapshot includes{" "}
+                  {Object.keys(catalog.countries).length - 1} economies and the
+                  published World series. Coverage varies by indicator. The
+                  World figure uses the producer’s aggregation.
+                </p>
+                <h3>What the colours mean</h3>
+                <p>
+                  Each year we sort available observations across reporting
+                  geographies, including World where available. Four cut points
+                  at the 20th, 40th, 60th and 80th percentiles form five colour
+                  bands. Ties stay together. Colours show relative position and
+                  can change even if a value stands still. Gold on the explorer
+                  marks selection or hover. Homepage arcs are illustrative and
+                  do not represent measured links.
+                </p>
+                <h3>From source to screen</h3>
+                <p>
+                  We parse published figures as numbers, keep missing years
+                  empty, and round for display. These series include estimates
+                  and modelled values. We preserve published totals and do not
+                  classify individual entries as direct measurements. The chart
+                  table and CSV expose stored precision. The CSV omits missing
+                  observations.
+                </p>
+                <p>
+                  Story text is AI-assisted editorial interpretation. Each story
+                  links the underlying series. Descriptive changes cannot
+                  establish causation.
+                </p>
+                <p>
+                  Country names and capitals follow the{" "}
+                  <a href="https://api.worldbank.org/v2/country?format=json&per_page=500">
+                    World Bank directory
+                  </a>
+                  . Simplified{" "}
+                  <a href="https://www.naturalearthdata.com/">Natural Earth</a>{" "}
+                  boundaries via world-atlas are illustrative. Use the country
+                  menu for tiny or unmatched territories.
+                </p>
+                <a href={base + "/data/index.json"}>Open source manifest ↗</a>
+              </article>
+            )}
+          </>
+        )}
+        {path === "About" && (
+          <article>
+            <small>THE WORLD, EXPLAINED.</small>
+            <h2>
+              Understand more.
+              <br />
+              <em>See further.</em>
+            </h2>
+            <p>
+              ATLAS is an independent open-source digital observatory founded by
+              Mohammad Hammad Faridi. We start with questions people can test
+              themselves.
+            </p>
+            <p>
+              Connected World asks how the systems supporting modern
+              civilisation reach people. Earth, Infrastructure, Humanity,
+              Intelligence and Discovery guide the longer research programme.
+            </p>
+            <p>ATLAS has no institutional affiliation or endorsement.</p>
+            <a href={github + "/issues"}>
+              Contact the project or report a correction ↗
+            </a>
+          </article>
+        )}
+      </main>
+      <footer>
+        <small>ATLAS / The World, Explained.</small>
+        <a href="#Methods">Sources & methods</a>
+        <a href="#About">About ATLAS</a>
+        <a href={github}>GitHub ↗</a>
+      </footer>
+    </div>
+  );
+}
