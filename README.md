@@ -9,7 +9,21 @@
 [![Web tests and Pages](https://github.com/dnti07/atlas-observatory/actions/workflows/pages.yml/badge.svg)](https://github.com/dnti07/atlas-observatory/actions/workflows/pages.yml)
 [![Research integrity](https://github.com/dnti07/atlas-observatory/actions/workflows/research.yml/badge.svg)](https://github.com/dnti07/atlas-observatory/actions/workflows/research.yml)
 
-## 01 / Connected World
+## Volume II · The historical collection
+
+[![The five engraved world emblems](docs/worlds.jpg)](https://dnti07.github.io/atlas-observatory/#Worlds)
+
+Begin with [a shadow in Alexandria](https://dnti07.github.io/atlas-observatory/#Event0), travel to [Aryabhata’s moving sky](https://dnti07.github.io/atlas-observatory/#Event1), or search [29 historical entries](https://dnti07.github.io/atlas-observatory/#History) through 2021. Each reading has a source and a related passage.
+
+| World | Interactive study |
+| --- | --- |
+| [Earth](https://dnti07.github.io/atlas-observatory/#Earth) | Estimate circumference from an angle and an arc length |
+| [Infrastructure](https://dnti07.github.io/atlas-observatory/#Infrastructure) | Change the length of an optical fibre and inspect propagation delay |
+| [Humanity](https://dnti07.github.io/atlas-observatory/#Humanity) | Model survival in a hypothetical birth cohort |
+| [Intelligence](https://dnti07.github.io/atlas-observatory/#Intelligence) | Flip four bits and test arithmetic overflow |
+| [Discovery](https://dnti07.github.io/atlas-observatory/#Discovery) | Follow a spectral line into the infrared |
+
+## Connected World
 
 How is the world connected, and what systems support modern civilisation?
 
@@ -23,7 +37,13 @@ Start with [India in the country explorer](https://dnti07.github.io/atlas-observ
 | [The Geography of Knowledge](https://dnti07.github.io/atlas-observatory/#Story3) | How does research intensity compare? | GB.XPD.RSDV.GD.ZS |
 | [The Urban Century](https://dnti07.github.io/atlas-observatory/#Story4) | When did the urban share pass halfway? | SP.URB.TOTL.IN.ZS |
 
-The 18 December 2026 extract contains **99,389 non-null observations** across 16 series, 217 economies and the published World aggregate. The 1990–2025 window includes gaps. Individual series have different coverage. [Inspect the manifest](apps/web/public/data/index.json) for definitions, limitations, publishers, dates, source downloads and SHA-256 checksums.
+The 18 December 2026 extract contains **148,238 non-null observations** across 16 series, 217 economies and the published World aggregate. The 1960–2025 window includes gaps. Individual series have different coverage. [Inspect the manifest](apps/web/public/data/index.json) for definitions, limitations, publishers, dates, source downloads and SHA-256 checksums.
+
+### Public JSON
+
+[Catalogue](https://dnti07.github.io/atlas-observatory/api/v2/index.json) · [India](https://dnti07.github.io/atlas-observatory/api/v2/IND.json) · [World](https://dnti07.github.io/atlas-observatory/api/v2/WLD.json) · [Geographic audit](https://dnti07.github.io/atlas-observatory/api/v2/geography.json)
+
+Replace IND with a catalogue code. Under values, choose the WDI identifier and calendar year. Missing observations are null. These versioned static resources require no account. The optional server supports spatial queries.
 
 ## Run locally
 

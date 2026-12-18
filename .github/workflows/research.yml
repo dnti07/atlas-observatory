@@ -28,5 +28,15 @@ jobs:
           DATABASE_URL: postgresql+psycopg://postgres:ci_disposable@localhost/postgres
         run: |
           psql postgresql://postgres:ci_disposable@localhost/postgres -v ON_ERROR_STOP=1 -f apps/api/migrations/001_observatory.sql
+          psql postgresql://postgres:ci_disposable@localhost/postgres -v ON_ERROR_STOP=1 -f apps/api/migrations/002_long_history.sql
           python -m apps.api.store
           python -m pytest -q
+      - name: Exercise Docker Compose from an empty volume
+        env:
+          POSTGRES_PASSWORD: ci_disposable
+        run: |
+          docker compose up -d --wait db
+          docker compose run --rm --build ingest
+          docker compose up -d --build api
+          curl --retry 15 --retry-connrefused --retry-delay 2 -fsS 'http://127.0.0.1:8000/v1/capitals?lon=77.2&lat=28.6&km=100' | grep IND
+          docker compose down --volumes

@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Catalog, Data, fmt, years, rows } from "./core";
 export function Timeline({
   year,
@@ -8,11 +9,11 @@ export function Timeline({
 }) {
   return (
     <label className="slider">
-      1990{" "}
+      1960{" "}
       <input
         aria-label="Year"
         type="range"
-        min={1990}
+        min={1960}
         max={2025}
         value={year}
         onChange={(e) => set(+e.target.value)}
@@ -36,11 +37,22 @@ export default function Trend({
   set: (n: number) => void;
   unit: string;
 }) {
+  const [baseline, baseYear] = useState(2000);
+  const [playing, play] = useState(false);
+  useEffect(() => {
+    if (!playing) return;
+    if (year >= 2025) {
+      play(false);
+      return;
+    }
+    const timer = window.setTimeout(() => set(year + 1), 750);
+    return () => window.clearTimeout(timer);
+  }, [year, playing, set]);
   const all = ids
     .flatMap((c) => data[c] || [])
     .filter((v): v is number => v != null);
   const max = Math.max(...all, 1),
-    x = (i: number) => i * 16 + 16,
+    x = (i: number) => i * (560 / 65) + 16,
     y = (v: number) => 175 - (160 * v) / max;
   const colors = ["var(--ice)", "var(--gold)", "var(--mint)"];
   return (
@@ -52,7 +64,7 @@ export default function Trend({
               <i aria-hidden="true" className={"sample s" + i} />
               {catalog.countries[c].name}
             </span>
-            <strong>{fmt(data[c]?.[year - 1990])}</strong>
+            <strong>{fmt(data[c]?.[year - 1960])}</strong>
           </div>
         ))}
       </div>
@@ -69,13 +81,15 @@ export default function Trend({
             onClick={(e) => {
               const box = e.currentTarget.getBoundingClientRect();
               set(
-                1990 +
+                1960 +
                   Math.max(
                     0,
                     Math.min(
-                      35,
+                      65,
                       Math.round(
-                        (((e.clientX - box.left) * 592) / box.width - 16) / 16,
+                        ((((e.clientX - box.left) * 592) / box.width - 16) *
+                          65) /
+                          560,
                       ),
                     ),
                   ),
@@ -88,7 +102,7 @@ export default function Trend({
             <path
               stroke="currentColor"
               strokeDasharray="3 5"
-              d={"M" + x(year - 1990) + " 0v180"}
+              d={"M" + x(year - 1960) + " 0v180"}
             />
             {ids.map((c, j) => (
               <g key={c} fill={colors[j]} stroke={colors[j]}>
@@ -105,9 +119,9 @@ export default function Trend({
                           strokeDasharray={[undefined, "7 4", "2 4"][j]}
                         />
                       )}
-                      <circle cx={x(i)} cy={y(v)} r={year === i + 1990 ? 5 : 2}>
+                      <circle cx={x(i)} cy={y(v)} r={year === i + 1960 ? 5 : 2}>
                         <title>
-                          {c} · {1990 + i} · {v}
+                          {c} · {1960 + i} · {v}
                         </title>
                       </circle>
                     </g>
@@ -122,10 +136,65 @@ export default function Trend({
         <p>No observations for this selection.</p>
       )}
       <Timeline year={year} set={set} />
+      <div className="transport">
+        <button
+          aria-label="− 1 year"
+          disabled={year <= 1960}
+          onClick={() => {
+            play(false);
+            set(year - 1);
+          }}
+        >
+          − 1
+        </button>
+        <button
+          onClick={() => {
+            if (year === 2025) set(1960);
+            play(!playing);
+          }}
+        >
+          {playing ? "Pause" : "Play years"}
+        </button>
+        <button
+          aria-label="+ 1 year"
+          disabled={year >= 2025}
+          onClick={() => {
+            play(false);
+            set(year + 1);
+          }}
+        >
+          + 1
+        </button>
+      </div>
       <p>
         Move the year or tap the chart. Gaps indicate missing reports. Display
         values are rounded.
       </p>
+      <details>
+        <summary>Change between two years</summary>
+        <label>
+          Reference year{" "}
+          <select value={baseline} onChange={(e) => baseYear(+e.target.value)}>
+            {years.map((y) => (
+              <option key={y}>{y}</option>
+            ))}
+          </select>
+        </label>
+        <p>
+          Derived change · {year} minus {baseline} ·{" "}
+          {unit.includes("%") ? "percentage points" : unit}
+        </p>
+        {ids.map((id) => {
+          const a = data[id]?.[baseline - 1960],
+            b = data[id]?.[year - 1960];
+          return (
+            <p key={id}>
+              {catalog.countries[id].name} ·{" "}
+              {a == null || b == null ? "Missing endpoint" : fmt(b - a)}
+            </p>
+          );
+        })}
+      </details>
       <details>
         <summary>Annual values · full precision</summary>
         <div className="scroll">

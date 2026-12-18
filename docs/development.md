@@ -1,4 +1,15 @@
-# Development record · Connected World 1.0
+# Development record · Volume II
+
+## 18 December 2026 · Version 2.0
+
+- Reprocessed the original dated source files in pipelines/ingest.py. Every prior array matched the 1990–2025 suffix of the extended series. Added 48,849 historical readings and verified the total of 148,238. Earlier coverage varies.
+- Updated apps/api, migrations/002_long_history.sql and Compose initialization. Added a clean-volume Compose smoke test to research CI.
+- Added app/chronicle.ts and Worlds.tsx for five environments, 29 historical readings, five experiments and linked source references. Changes to Globe, Trend, layout, page and styles add keyboard rotation, playback, change calculations, dark and light editorial themes, and a share preview.
+- Added a geography audit and public JSON profiles to prepare.cjs. 214 of 217 economies match map geometries. CHI, GIB and TUV remain available through the menu. Unmatched boundary features receive no invented data.
+- Tests cover five numerical models, archive references, 1960 offsets, country selection, keyboard controls, exports, playback, comparisons and mobile widths. Browser CI targets Chromium, WebKit and Firefox. Check the commit’s workflow results for execution status.
+- No known blocking defect in the local Chromium release. Remaining external work includes independent historical review, physical device and screen-reader evaluation and optional managed API hosting. Next review should check individual historical sources and record corrections in Issues.
+
+## Connected World 1.0
 
 ## 18 December 2026
 
@@ -11,7 +22,7 @@
 | Research mirror | apps/api, docker-compose.yml, tests/test_release.py | File mode pytest, SQL migration in PGlite, PostgreSQL import and spatial test in GitHub Actions |
 | Delivery | .github/workflows, apps/web/*.ts, README and docs | Three Vitest cases, three Playwright cases including automated axe checks and decoded resource budget, npm audit, five local pytest cases |
 
-## Known limitations and next work
+## First-edition limitations at launch
 
 - The globe is a spherical orthographic projection rendered with D3 and Canvas. It uses simplified boundaries. Small territories may require the menu. Next action is to audit unmatched map IDs and document exceptions.
 - Only the web experience is publicly hosted. Research API hosting is optional. The CI service uses PostGIS and validates Compose configuration. A full Docker Compose startup was not exercised locally.

@@ -4,7 +4,7 @@ from sqlalchemy import text
 
 from .store import catalog, db_date, engine, series, version
 
-app = FastAPI(title="ATLAS · Connected World", version="1.0.0")
+app = FastAPI(title="ATLAS · Connected World", version="2.0.0")
 
 
 class Annual(BaseModel):
@@ -23,8 +23,8 @@ def manifest():
 def observations(
     indicator: str,
     economy: str,
-    start: int = Query(1990, ge=1990, le=2025),
-    end: int = Query(2025, ge=1990, le=2025),
+    start: int = Query(1960, ge=1960, le=2025),
+    end: int = Query(2025, ge=1960, le=2025),
 ) -> Annual:
     if start > end:
         raise HTTPException(422, "Start must precede or equal end")

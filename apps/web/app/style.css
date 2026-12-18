@@ -6,20 +6,20 @@ body {
   font:
     400 16px/1.6 Inter,
     sans-serif;
-  background: #060d19;
+  background: #0b0d10;
 }
 .site {
-  --bg: #060d19;
-  --ink: #f2f5fb;
-  --muted: #adbed1;
-  --ice: #9cdbff;
-  --gold: #e5c591;
+  --bg: #0b0d10;
+  --ink: #f4efe4;
+  --muted: #bbb7af;
+  --ice: #c4dbe2;
+  --gold: #d7bb89;
   --mint: #8cdec1;
-  --line: #23334a;
-  --panel: #101c2c;
+  --line: #363632;
+  --panel: #17191b;
   color-scheme: dark;
   background:
-    radial-gradient(ellipse at 77% 360px, #15365a66, transparent 590px),
+    radial-gradient(ellipse at 77% 360px, #4b433237, transparent 590px),
     var(--bg);
   color: var(--ink);
   min-height: 100vh;
@@ -485,4 +485,374 @@ td {
       opacity: 1;
     }
   }
+}
+
+/* Volume II — engraved folios and gallery navigation */
+.skip {
+  position: absolute;
+  top: -120px;
+  z-index: 10;
+  background: var(--panel);
+  padding: 12px;
+}
+.skip:focus {
+  top: 6px;
+}
+main:focus {
+  outline: none;
+}
+.site {
+  padding-inline: 6.4vw;
+}
+header {
+  padding: 25px 0;
+}
+nav {
+  gap: clamp(15px, 2.1vw, 38px);
+}
+nav a,
+.hero .row a,
+.cta,
+.next,
+.historyLead .row a {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+nav a {
+  padding: 10px 0;
+  border-bottom: 1px solid transparent;
+}
+nav a[aria-current] {
+  border-color: currentColor;
+}
+.brand {
+  font-family: "Instrument Serif", serif;
+  font-size: 32px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+}
+.brand svg {
+  color: var(--gold);
+}
+button,
+select,
+input[type="search"],
+.cta {
+  border-radius: 1px;
+}
+header button,
+.zoom button {
+  border-radius: 50%;
+  color: var(--gold);
+}
+h1 em,
+h2 em {
+  color: var(--gold);
+}
+.hero h1 {
+  font-size: clamp(65px, 6.65vw, 111px);
+  line-height: 1.005;
+}
+.hero p,
+.worldhead p,
+.historyLead p {
+  font-size: clamp(16px, 1.26vw, 20px);
+  line-height: 1.75;
+}
+.hero .row {
+  gap: clamp(14px, 2vw, 36px);
+}
+.cta {
+  background: var(--ink);
+  color: var(--bg);
+  padding: 17px 23px;
+  border: none;
+}
+.bezel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  color: var(--gold);
+  opacity: 0.66;
+}
+.hero .planet small {
+  margin-top: 19px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.hero .zoom {
+  right: -5%;
+}
+.collection,
+.historyLead,
+.experiment,
+.history {
+  border-top: 1px solid var(--line);
+  padding: 56px 0;
+}
+.collection h2,
+.history h2 {
+  margin-bottom: 48px;
+}
+.folio {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+.folio a {
+  padding: 22px 8%;
+  border-left: 1px solid var(--line);
+  text-align: center;
+  min-width: 0;
+}
+.folio a:first-child {
+  border-left: 0;
+}
+.folio span,
+.epoch span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.folio h3 {
+  font-size: clamp(25px, 2.6vw, 44px);
+  color: var(--ink);
+  margin: 12px 0;
+}
+.seal {
+  color: var(--gold);
+  display: block;
+  width: 100%;
+  max-width: 370px;
+  margin: auto;
+}
+.folio .seal {
+  width: 89%;
+  margin: 25px auto;
+}
+.historyLead {
+  background: radial-gradient(ellipse at top left, #b1925c17, transparent 75%);
+  padding: 7%;
+}
+.historyLead h2 {
+  font-size: clamp(56px, 7vw, 112px);
+}
+.epoch {
+  display: grid;
+  grid-template-columns: 16% 1fr auto;
+  align-items: center;
+  gap: 16px;
+  border-top: 1px solid var(--line);
+  padding: 18px 0;
+}
+.epoch h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(26px, 3vw, 44px);
+}
+.epoch:hover h3,
+.folio a:hover h3 {
+  color: var(--gold);
+}
+.history input[type="search"] {
+  margin: 0;
+}
+.worldhead {
+  padding: 10px 0 70px;
+  grid-template-columns: 1.3fr 1fr;
+}
+.worldhead h1 {
+  font-size: clamp(66px, 8.7vw, 150px);
+}
+.worldhead h3 {
+  color: var(--gold);
+}
+.instrument {
+  padding: 8%;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  min-width: 0;
+}
+.instrument output {
+  display: block;
+  font:
+    400 clamp(35px, 4.5vw, 82px)/1.2 "Instrument Serif",
+    serif;
+  margin: 14px 0;
+  color: var(--ink);
+}
+.instrument input {
+  display: block;
+  width: 100%;
+  margin: 24px 0;
+}
+.instrument button[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--bg);
+}
+.event .seal {
+  float: right;
+  width: 30%;
+  margin: 0 0 30px 24px;
+}
+.event .row {
+  clear: both;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 23px 0;
+}
+.event p {
+  font:
+    400 clamp(26px, 2.5vw, 43px)/1.36 "Instrument Serif",
+    serif;
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .folio .seal {
+    transition: transform 1.1s ease;
+  }
+  .folio a:is(:hover, :focus-visible) .seal {
+    transform: rotate(20deg) scale(1.06);
+  }
+}
+@media (max-width: 1020px) {
+  header {
+    gap: 8px;
+    padding: 12px 0;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  nav a {
+    font-size: 10px;
+  }
+  .folio {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .folio a {
+    border: 0;
+  }
+}
+@media (max-width: 850px) {
+  .site {
+    padding-inline: 5vw;
+  }
+  .hero h1 {
+    font-size: clamp(49px, 12vw, 78px);
+  }
+  .hero .row a {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+  .hero .cta {
+    padding: 14px 15px;
+  }
+  .hero .zoom {
+    right: 0;
+    bottom: 9%;
+  }
+  .hero .planet small {
+    letter-spacing: 0.06em;
+  }
+  .worldhead {
+    grid-template-columns: 100%;
+    padding-bottom: 30px;
+  }
+  .worldhead .seal {
+    width: 60%;
+  }
+  .worldhead h1 {
+    font-size: clamp(48px, 13vw, 80px);
+  }
+  .epoch {
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+  }
+  .epoch h3 {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .collection,
+  .historyLead,
+  .history,
+  .experiment {
+    padding-block: 34px;
+  }
+}
+@media (max-width: 620px) {
+  nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    text-align: center;
+    gap: 2px;
+  }
+  nav a {
+    font-size: 10px;
+    letter-spacing: 0.09em;
+    padding: 8px 0;
+  }
+  .folio {
+    grid-template-columns: 1fr;
+  }
+  .folio a {
+    display: grid;
+    grid-template-columns: 22% 1fr 10%;
+    text-align: left;
+    align-items: center;
+    gap: 0 15px;
+    border-top: 1px solid var(--line);
+    padding: 18px 0;
+  }
+  .folio a .seal {
+    grid-column: 1;
+    grid-row: 1/3;
+    margin: 0;
+  }
+  .folio h3 {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    font-size: 31px;
+  }
+  .folio small {
+    grid-column: 3;
+    grid-row: 1/3;
+    text-align: right;
+  }
+  .folio span {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .collection h2,
+  .history h2 {
+    margin-bottom: 24px;
+  }
+}
+.transport {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+.transport button {
+  font-size: 13px;
+  padding: 10px 14px;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.trend details label {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 12px;
+}
+.trend details select {
+  width: auto;
 }

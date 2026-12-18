@@ -5,6 +5,13 @@ import "@fontsource/inter/latin-600.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "./style.css";
 export const metadata = {
+  openGraph: {
+    title: "ATLAS — The World, Explained.",
+    description:
+      "Five worlds, 29 historical encounters and six decades of global change.",
+    images: ["https://dnti07.github.io/atlas-observatory/connected-world.jpg"],
+  },
+  twitter: { card: "summary_large_image" },
   title: "ATLAS — The World, Explained.",
   description:
     "Explore Connected World, an independent observatory of global infrastructure and human development.",

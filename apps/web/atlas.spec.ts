@@ -29,7 +29,7 @@ for (const width of [390, 1440])
     await page.getByLabel("Indicator", { exact: true }).selectOption("1");
     await expect(page.locator(".trend")).toContainText("99.2");
     await page.getByLabel("Year", { exact: true }).press("Home");
-    await expect(page.locator(".slider strong")).toHaveText("1990");
+    await expect(page.locator(".slider strong")).toHaveText("1960");
     await check();
     await page.getByRole("link", { name: "Compare", exact: true }).click();
     await page.getByText("+ Add place").click();
@@ -61,6 +61,8 @@ test("Five narratives, navigation, accessibility and resource budget", async ({
   ).toBeLessThan(4_000_000);
   for (const p of [
     "Home",
+    "History",
+    "Worlds",
     "Explore",
     "Compare",
     "Stories",
@@ -91,4 +93,69 @@ test("Five narratives, navigation, accessibility and resource budget", async ({
       )
       .toEqual([]);
   }
+});
+
+test("Archive, five worlds, model controls and historical data", async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("./#History", { waitUntil: "networkidle" });
+  await page.getByRole("searchbox").fill("Baghdad");
+  await expect(page.locator(".epoch")).toHaveCount(1);
+  await page.locator(".epoch").click();
+  await expect(page.locator(".event h2")).toHaveText("An arithmetic travels");
+  await page.getByText(/Related ·/).click();
+  await expect(page.locator(".event h2")).toHaveText("An engine on paper");
+  for (const name of [
+    "Earth",
+    "Infrastructure",
+    "Humanity",
+    "Intelligence",
+    "Discovery",
+  ]) {
+    await page.goto("./#" + name);
+    await expect(page.locator("h1")).toHaveText(name);
+    await expect(page.locator(".history .epoch").first()).toBeVisible();
+    const initial = await page.locator("output").innerText();
+    await page.locator(".experiment input").press("ArrowRight");
+    await expect(page.locator("output")).not.toHaveText(initial);
+    await page.getByText("Reset", { exact: true }).click();
+    await expect(page.locator("output")).toHaveText(initial);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      name,
+    ).toBe(true);
+    if (name === "Intelligence") {
+      await page.getByRole("button", { name: "8", exact: true }).click();
+      await expect(page.locator("output")).toHaveText("0001");
+    }
+  }
+  const d = await (await request.get("./api/v2/IND.json")).json();
+  expect(d.values["IT.NET.USER.ZS"]["1960"]).toBeNull();
+  expect(d.values["SP.POP.TOTL"]["1960"]).toBeGreaterThan(0);
+  expect(d.values["IT.NET.USER.ZS"]["2022"]).toBe(55.9);
+});
+test("Keyboard globe, annual playback, endpoints and menu-only territories", async ({
+  page,
+}) => {
+  await page.goto("./", { waitUntil: "networkidle" });
+  await page.locator("canvas").press("Enter");
+  const country = page.getByLabel("Country", { exact: true });
+  await expect(country).toHaveValue("SAU");
+  for (const code of ["GIB", "TUV", "CHI", "IND"]) {
+    await country.selectOption(code);
+    await expect(country).toHaveValue(code);
+  }
+  await page.getByRole("button", { name: "Play years" }).click();
+  await expect(page.locator(".slider strong")).toHaveText("2023");
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByLabel("Year", { exact: true }).press("End");
+  await page.getByText("Change between two years").click();
+  await expect(page.getByText(/Derived change/)).toContainText(
+    "2025 minus 2000",
+  );
 });

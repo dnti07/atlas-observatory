@@ -44,7 +44,7 @@ def series(code, economy, start, end):
     m = next(m for m in catalog["indicators"] if m["code"] == code)
     return {
         i: v
-        for i, v in enumerate(load(m).get(economy, []), 1990)
+        for i, v in enumerate(load(m).get(economy, []), 1960)
         if start <= i <= end and v is not None
     }
 
@@ -82,7 +82,7 @@ def publish():
                 [
                     dict(v=db_date, c=c, i=m["code"], y=y, val=val)
                     for c, vs in load(m).items()
-                    for y, val in enumerate(vs, 1990)
+                    for y, val in enumerate(vs, 1960)
                     if val is not None
                 ],
             )

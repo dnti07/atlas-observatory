@@ -17,11 +17,11 @@ def test_integrity():
         assert d.keys() <= catalog["countries"].keys()
         assert m["license"] == "CC BY-4.0" and m["source"] and m["definition"]
         assert len(d) == m["coverage"]
-        assert all(len(v) == 36 for v in d.values())
+        assert all(len(v) == 66 for v in d.values())
         years = [
             y
             for vs in d.values()
-            for y, v in enumerate(vs, 1990)
+            for y, v in enumerate(vs, 1960)
             if v is not None and math.isfinite(v)
         ]
         assert (min(years), max(years), len(years)) == (
@@ -33,7 +33,7 @@ def test_integrity():
 
 def test_reject_duplicates():
     r = dict(countryiso3code="IND", date="2000", indicator={"id": "example"}, value=0)
-    assert normalize("example", [r], {"IND"})["IND"][10] == 0
+    assert normalize("example", [r], {"IND"})["IND"][40] == 0
     with pytest.raises(ValueError):
         normalize("example", [r, r], {"IND"})
 
@@ -60,21 +60,21 @@ def test_editorial_landmarks():
     internet, power, life, research, urban = [
         load(m) for m in catalog["indicators"][:5]
     ]
-    assert [round(internet["JPN"][i] - internet["BRA"][i], 1) for i in (10, 32)] == [
+    assert [round(internet["JPN"][i] - internet["BRA"][i], 1) for i in (40, 62)] == [
         27.1,
         4.4,
     ]
-    assert [power["IND"][i] for i in (10, 32)] == [60.3, 99.2]
-    assert [round(life["BRA"][i], 1) for i in (29, 31)] == [75.8, 73.0]
+    assert [power["IND"][i] for i in (40, 62)] == [60.3, 99.2]
+    assert [round(life["BRA"][i], 1) for i in (59, 61)] == [75.8, 73.0]
     assert (
         next(
             i
-            for i, (k, j) in enumerate(zip(research["KOR"], research["JPN"]), 1990)
+            for i, (k, j) in enumerate(zip(research["KOR"], research["JPN"]), 1960)
             if k is not None and j is not None and k > j
         )
         == 2010
     )
     assert (
-        next(i for i, v in enumerate(urban["WLD"], 1990) if v is not None and v > 50)
+        next(i for i, v in enumerate(urban["WLD"], 1960) if v is not None and v > 50)
         == 2007
     )

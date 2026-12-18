@@ -59,7 +59,7 @@ def series(code):
     updated = next(csv.reader([lines[2]]))[1]
     rows = []
     for record in csv.DictReader(lines[4:]):
-        for y in range(1990, 2026):
+        for y in range(1960, 2026):
             v = record[str(y)]
             rows.append(
                 dict(
@@ -69,7 +69,7 @@ def series(code):
                     value=float(v) if v else None,
                 )
             )
-    if len(rows) < 200 * 36:
+    if len(rows) < 200 * 66:
         raise ValueError("Incomplete file")
     return code, m, path, {"lastupdated": updated}, rows
 
@@ -87,14 +87,14 @@ def normalize(code, rows, countries):
         c, y, v = r["countryiso3code"], int(r["date"]), r["value"]
         if c not in countries:
             continue
-        if (c, y) in seen or r["indicator"]["id"] != code or not 1990 <= y <= 2025:
+        if (c, y) in seen or r["indicator"]["id"] != code or not 1960 <= y <= 2025:
             raise ValueError(r)
         seen.add((c, y))
         if v is None:
             continue
         if not math.isfinite(v):
             raise ValueError(r)
-        data.setdefault(c, [None] * 36)[y - 1990] = v
+        data.setdefault(c, [None] * 66)[y - 1960] = v
     if not data:
         raise ValueError(code)
     return data
@@ -124,7 +124,7 @@ def main():
             raise ValueError(code)
         data = normalize(code, rows, countries)
         years = [
-            1990 + i
+            1960 + i
             for values in data.values()
             for i, v in enumerate(values)
             if v is not None
@@ -152,6 +152,8 @@ def main():
     files["index.json"] = json.dumps(
         dict(
             retrieved=datetime.now(UTC).date().isoformat(),
+            startYear=1960,
+            endYear=2025,
             countries=countries,
             indicators=manifest,
         ),

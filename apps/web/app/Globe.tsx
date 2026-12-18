@@ -10,7 +10,7 @@ import { feature } from "topojson-client";
 import type { FeatureCollection } from "geojson";
 import { Catalog, Data, fmt, read } from "./core";
 
-const stops = ["#193d62", "#225987", "#3480ab", "#61aecf", "#a5e4f6"];
+const stops = ["#34414a", "#586870", "#819295", "#b4bfb8", "#ecdec0"];
 const grid = geoGraticule10();
 const clamp = (v: number, min: number, max: number) =>
   Math.min(max, Math.max(min, v));
@@ -42,7 +42,7 @@ export default function Globe({
     .scale(316 * zoom)
     .rotate([-lon, -lat]);
   const values = Object.values(data)
-    .flatMap((v) => v[year - 1990] ?? [])
+    .flatMap((v) => v[year - 1960] ?? [])
     .sort((a, b) => a - b);
   const breaks = [0.2, 0.4, 0.6, 0.8].map(
     (q) => values[Math.floor(values.length * q)],
@@ -72,37 +72,37 @@ export default function Globe({
     ctx.beginPath();
     ctx.arc(350, 350, 316 * zoom, 0, Math.PI * 2);
     ctx.shadowBlur = 44;
-    ctx.shadowColor = "#3b98ee99";
-    ctx.fillStyle = "#061a33";
+    ctx.shadowColor = "#d2b98644";
+    ctx.fillStyle = "#101920";
     ctx.fill();
     ctx.shadowBlur = 0;
     ctx.clip();
     ctx.beginPath();
     path(grid);
-    ctx.strokeStyle = "#558fc44a";
+    ctx.strokeStyle = "#a495724a";
     ctx.lineWidth = 0.65;
     ctx.stroke();
     for (const f of land.features) {
       const id = f.properties?.code,
-        v = data[id]?.[year - 1990];
+        v = data[id]?.[year - 1960];
       ctx.beginPath();
       path(f);
       ctx.fillStyle =
         id && (id === hover || id === active)
-          ? "#edce97"
+          ? "#d49c46"
           : v == null
-            ? "#364559"
+            ? "#444044"
             : stops[breaks.filter((b) => v > b).length];
       ctx.fill();
-      ctx.strokeStyle = "#091b31";
+      ctx.strokeStyle = "#191916";
       ctx.lineWidth = 0.55;
       ctx.stroke();
     }
     const shade = ctx.createRadialGradient(287, 260, 40, 350, 350, 316 * zoom);
     shade.addColorStop(0, "#ffffff00");
-    shade.addColorStop(0.83, "#00123328");
-    shade.addColorStop(0.97, "#00102f88");
-    shade.addColorStop(1, "#89d8ffbb");
+    shade.addColorStop(0.83, "#0f121728");
+    shade.addColorStop(0.97, "#0c0b0988");
+    shade.addColorStop(1, "#f1d9a6bb");
     ctx.fillStyle = shade;
     ctx.fillRect(0, 0, 700, 700);
     if (hero) {
@@ -165,12 +165,66 @@ export default function Globe({
   }
   return (
     <div className="planet">
+      {hero && (
+        <svg
+          viewBox="-350 -350 700 700"
+          className="bezel"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+        >
+          <circle r="328" opacity=".55" />
+          <circle r="342" opacity=".3" />
+          {Array.from({ length: 180 }, (_, i) => (
+            <path
+              key={i}
+              transform={"rotate(" + i * 2 + ")"}
+              d={
+                i % 15 === 0
+                  ? "M0 320V349"
+                  : i % 5 === 0
+                    ? "M0 330V341"
+                    : "M0 334V338"
+              }
+            />
+          ))}
+        </svg>
+      )}
       <canvas
         ref={canvas}
         width="1050"
         height="1050"
-        aria-label="Rotating country map. Drag to turn or select by country name in Explore."
+        aria-label="Country map. Drag or use arrow keys to turn. Enter selects the centre. Country menu in Explore."
         role="img"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          const step = 5 / zoom;
+          if (e.key === "Enter") {
+            const id = land?.features.find((f) => geoContains(f, [lon, lat]))
+              ?.properties?.code;
+            if (catalog.countries[id]) pick(id);
+          } else if (e.key.startsWith("Arrow")) {
+            e.preventDefault();
+            rotate([
+              lon +
+                (e.key === "ArrowRight"
+                  ? step
+                  : e.key === "ArrowLeft"
+                    ? -step
+                    : 0),
+              clamp(
+                lat +
+                  (e.key === "ArrowUp"
+                    ? step
+                    : e.key === "ArrowDown"
+                      ? -step
+                      : 0),
+                -89,
+                89,
+              ),
+            ]);
+          }
+        }}
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           drag.current = [e.clientX, e.clientY, lon, lat];
@@ -219,7 +273,8 @@ export default function Globe({
           : hover
             ? catalog.countries[hover].name +
               " · " +
-              fmt(data[hover]?.[year - 1990])
+              fmt(data[hover]?.[year - 1960]) +
+              (hero && data[hover]?.[year - 1960] != null ? "%" : "")
             : hero
               ? "Internet use · " + year + " / Illustrative arcs"
               : "Drag to rotate · Select a country"}

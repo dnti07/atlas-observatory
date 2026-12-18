@@ -6,8 +6,12 @@ import Source from "./Source";
 import { read, Data, Catalog, fmt, base } from "./core";
 import { stories, labels, units } from "./stories";
 
+import { Collection, History, EventPage, World } from "./Worlds";
+import { events, worlds } from "./chronicle";
 const pages = [
   "Home",
+  "Worlds",
+  "History",
   "Explore",
   "Compare",
   "Stories",
@@ -19,6 +23,7 @@ const github = "https://github.com/dnti07/atlas-observatory";
 export default function Page() {
   const [catalog, setCatalog] = useState<Catalog>();
   const [all, setAll] = useState<Data[]>([]);
+  const [full, loadFull] = useState(false);
   const [error, fail] = useState(false);
   const [path, navigate] = useState("Home");
   const [light, theme] = useState(false);
@@ -27,12 +32,29 @@ export default function Page() {
   const [index, layer] = useState(0);
   const [q, search] = useState("");
   useEffect(() => {
+    try {
+      theme(localStorage.getItem("atlas-theme") === "light");
+    } catch {}
     const sync = () => {
       const route = location.hash.slice(1);
       navigate(
-        pages.includes(route) || /^Story[0-4]$/.test(route) ? route : "Home",
+        pages.includes(route) ||
+          worlds.some((w) => w.name === route) ||
+          (/^Event[0-9]+$/.test(route) && events[+route.slice(5)]) ||
+          /^Story[0-4]$/.test(route)
+          ? route
+          : "Home",
       );
-      window.scrollTo(0, 0);
+      if (
+        route === "Explore" ||
+        route === "Compare" ||
+        route.startsWith("Story")
+      )
+        loadFull(true);
+      requestAnimationFrame(() => {
+        document.querySelector("main")?.focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+      });
       search("");
     };
     sync();
@@ -42,14 +64,20 @@ export default function Page() {
         setCatalog(c);
         const first = await read<Data>("data/" + c.indicators[0].code);
         setAll([first]);
-        const rest = await Promise.all(
-          c.indicators.slice(1).map((m) => read<Data>("data/" + m.code)),
-        );
-        setAll([first, ...rest]);
       })
       .catch(() => fail(true));
     return () => window.removeEventListener("hashchange", sync);
   }, []);
+  useEffect(() => {
+    if (full && catalog && all.length === 1)
+      Promise.all(
+        catalog.indicators.slice(1).map((m) => read<Data>("data/" + m.code)),
+      )
+        .then((rest) => setAll([all[0], ...rest]))
+        .catch(() => fail(true));
+  }, [catalog, all, full]);
+  const world = worlds.findIndex((w) => w.name === path);
+  const eventIndex = path.startsWith("Event") ? +path.slice(5) : -1;
   const story = path.startsWith("Story") ? +path.slice(-1) : -1;
   const article = stories[story];
   const n = article ? story : index,
@@ -119,6 +147,16 @@ export default function Page() {
   );
   return (
     <div className={light ? "light site" : "site"}>
+      <a
+        className="skip"
+        href="#content"
+        onClick={(e) => {
+          e.preventDefault();
+          document.querySelector("main")?.focus();
+        }}
+      >
+        Skip to content
+      </a>
       <header>
         <a className="brand" href="#Home">
           <svg
@@ -152,18 +190,31 @@ export default function Page() {
               key={p}
               href={"#" + p}
               aria-current={
-                path === p || (article && p === "Stories") ? "page" : undefined
+                path === p ||
+                (world >= 0 && p === "Worlds") ||
+                (eventIndex >= 0 && p === "History") ||
+                (article && p === "Stories")
+                  ? "page"
+                  : undefined
               }
             >
               {p}
             </a>
           ))}
         </nav>
-        <button aria-label="Switch theme" onClick={() => theme(!light)}>
+        <button
+          aria-label="Switch theme"
+          onClick={() => {
+            theme(!light);
+            try {
+              localStorage.setItem("atlas-theme", light ? "dark" : "light");
+            } catch {}
+          }}
+        >
           {light ? "☾" : "☼"}
         </button>
       </header>
-      <main>
+      <main id="content" tabIndex={-1}>
         {error && (
           <p role="alert">
             Some files failed to load.{" "}
@@ -175,7 +226,7 @@ export default function Page() {
             <section className="hero split">
               <div>
                 <small className="eyebrow">
-                  01 &nbsp; / &nbsp; CONNECTED WORLD
+                  VOL. II &nbsp; / &nbsp; CONNECTED WORLD
                 </small>
                 <h1>
                   The world is more <em>connected</em> than it appears.
@@ -209,6 +260,22 @@ export default function Page() {
                 <div className="loading">Loading Earth…</div>
               )}
             </section>
+            <Collection />
+            <section className="historyLead">
+              <small>THE ARCHIVE &nbsp; / &nbsp; 3RD C. BCE — 2021</small>
+              <h2>
+                It began with <em>a shadow.</em>
+              </h2>
+              <p>
+                How do you measure the Earth when you can only stand on one
+                small part of it? Begin in Alexandria, then follow the thread
+                from a scholar’s geometry to a camera in orbit.
+              </p>
+              <div className="row">
+                <a href="#Event0">Read the first entry ↗</a>
+                <a href="#History">Browse all {events.length} events →</a>
+              </div>
+            </section>
             {list}
             <section className="split callout">
               <h2>What changed in your lifetime?</h2>
@@ -223,6 +290,18 @@ export default function Page() {
           </>
         )}
         {path === "Stories" && list}
+        {path === "Worlds" && <Collection />}
+        {path === "History" && <History />}
+        {world >= 0 && (
+          <World
+            id={world}
+            open={(i) => {
+              layer(i);
+              setYear(2022);
+            }}
+          />
+        )}
+        {eventIndex >= 0 && <EventPage index={eventIndex} />}
         {!home && !catalog && !error && <p>Loading catalogue…</p>}
         {catalog && c && (
           <>
@@ -274,6 +353,9 @@ export default function Page() {
                   <a href={"#Story" + (n < 5 ? n : 0)}>Read a story →</a>
                 </div>
                 <h2>Profile · {year}</h2>
+                <a href={base + "/api/v2/" + selected + ".json"}>
+                  Open all annual series for {c.name} · JSON ↗
+                </a>
                 <div className="profile">
                   {labels.map((l, i) => (
                     <button
@@ -285,7 +367,7 @@ export default function Page() {
                     >
                       {l}
                       <strong>
-                        {all[i] ? fmt(all[i][selected]?.[year - 1990]) : "…"}
+                        {all[i] ? fmt(all[i][selected]?.[year - 1960]) : "…"}
                       </strong>
                       <span>{units[i]}</span>
                     </button>
@@ -360,6 +442,9 @@ export default function Page() {
             )}
             {article && (
               <article>
+                <a href={"#" + worlds[[1, 1, 2, 3, 0][story]].name}>
+                  Historical context &amp; experiment ↗
+                </a>
                 <h3>Where the measure stops</h3>
                 <p>{article[4]}</p>
                 <div className="row">
@@ -419,7 +504,7 @@ export default function Page() {
                 <h2>Follow the evidence</h2>
                 <p>
                   We extract annual values from World Bank World Development
-                  Indicators for 1990–2025. The snapshot includes{" "}
+                  Indicators for 1960–2025. The snapshot includes{" "}
                   {Object.keys(catalog.countries).length - 1} economies and the
                   published World series. Coverage varies by indicator. The
                   World figure uses the producer’s aggregation.
@@ -444,9 +529,12 @@ export default function Page() {
                   observations.
                 </p>
                 <p>
-                  Story text is AI-assisted editorial interpretation. Each story
-                  links the underlying series. Descriptive changes cannot
-                  establish causation.
+                  Stories and historical entries are AI-assisted editorial
+                  interpretations. Historical entries link to individual
+                  references. The five experiments use illustrative assumptions
+                  and are separate from the statistical series. Each story links
+                  the underlying series. Descriptive changes cannot establish
+                  causation.
                 </p>
                 <p>
                   Country names and capitals follow the{" "}
@@ -456,7 +544,20 @@ export default function Page() {
                   . Simplified{" "}
                   <a href="https://www.naturalearthdata.com/">Natural Earth</a>{" "}
                   boundaries via world-atlas are illustrative. Use the country
-                  menu for tiny or unmatched territories.
+                  menu for tiny or unmatched territories. The map matches 214
+                  economy codes. Use the menu for the Channel Islands, Gibraltar
+                  and Tuvalu.{" "}
+                  <a href={base + "/api/v2/geography.json"}>
+                    Inspect the boundary audit ↗
+                  </a>
+                </p>
+                <h3>Public data API</h3>
+                <p>
+                  Read the <a href={base + "/api/v2/index.json"}>catalogue</a>{" "}
+                  and replace IND in the{" "}
+                  <a href={base + "/api/v2/IND.json"}>India example</a> with any
+                  listed economy code. Each indicator maps calendar years to
+                  values or null. The files are static and require no key.
                 </p>
                 <a href={base + "/data/index.json"}>Open source manifest ↗</a>
               </article>
@@ -478,8 +579,9 @@ export default function Page() {
             </p>
             <p>
               Connected World asks how the systems supporting modern
-              civilisation reach people. Earth, Infrastructure, Humanity,
-              Intelligence and Discovery guide the longer research programme.
+              civilisation reach people. Explore Earth, Infrastructure,
+              Humanity, Intelligence and Discovery through the collection and
+              its historical archive.
             </p>
             <p>ATLAS has no institutional affiliation or endorsement.</p>
             <a href={github + "/issues"}>

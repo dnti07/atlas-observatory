@@ -28,7 +28,7 @@ export type Catalog = {
   indicators: Metric[];
   retrieved: string;
 };
-export const years = Array.from({ length: 36 }, (_, i) => 1990 + i);
+export const years = Array.from({ length: 66 }, (_, i) => 1960 + i);
 export function fmt(v: number | null | undefined) {
   return v == null
     ? "No data"
@@ -37,7 +37,7 @@ export function fmt(v: number | null | undefined) {
       : v.toLocaleString("en-US", { maximumFractionDigits: 2 });
 }
 export function rows(d: Data, ids: string[], year: number) {
-  return ids.map((id) => d[id]?.[year - 1990] ?? null);
+  return ids.map((id) => d[id]?.[year - 1960] ?? null);
 }
 export async function read<T>(file: string): Promise<T> {
   const r = await fetch(base + "/" + file + ".json");
@@ -54,7 +54,7 @@ export function csv(d: Data, m: Metric, date: string) {
           : [
               [
                 c,
-                i + 1990,
+                i + 1960,
                 v,
                 m.code,
                 "https://data.worldbank.org/indicator/" + m.code,

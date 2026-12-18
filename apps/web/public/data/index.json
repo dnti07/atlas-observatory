@@ -1,5 +1,7 @@
 {
  "retrieved": "2026-12-18",
+ "startYear": 1960,
+ "endYear": 2025,
  "countries": {
   "ABW": {
    "name": "Aruba",
@@ -1543,7 +1545,7 @@
    "last": 2025,
    "coverage": 214,
    "count": 6276,
-   "sha256": "a2cdafbe4b019c9548c39221825c152672fc15ec344e8e72e426b2d3d381f83f"
+   "sha256": "81132da2eb9ab47ccf20be47032dadf7af69ae4bb42e50d8f4ceb86fdf168a2a"
   },
   {
    "code": "EG.ELC.ACCS.ZS",
@@ -1559,7 +1561,7 @@
    "last": 2024,
    "coverage": 217,
    "count": 6774,
-   "sha256": "44ab37d8103c6bd141d6ee5b7dc48a6d4bab5d387042d46968e10fd0ee28d400"
+   "sha256": "74332592d9c4ef451ce69e764c8987721d6d9bf6ad30bf64eb9a21c60adf4465"
   },
   {
    "code": "SP.DYN.LE00.IN",
@@ -1571,11 +1573,11 @@
    "license": "CC BY-4.0",
    "url": "https://api.worldbank.org/v2/en/indicator/SP.DYN.LE00.IN?downloadformat=csv",
    "updated": "2026-12-16",
-   "first": 1990,
+   "first": 1960,
    "last": 2024,
    "coverage": 218,
-   "count": 7630,
-   "sha256": "7250d27c7c24114f078a6489bf5539c378e5f799b7139956e9e6db5ead897ac0"
+   "count": 14136,
+   "sha256": "3c376c343c4f1870baf5967a7b259390a1f9d0f445e0ce14ecf6ef4a752a1f57"
   },
   {
    "code": "GB.XPD.RSDV.GD.ZS",
@@ -1591,7 +1593,7 @@
    "last": 2025,
    "coverage": 157,
    "count": 2512,
-   "sha256": "5cf1ce3ec88228efd1e7ce98d89b59da06247415c4ab8da66e2c56ad5333019f"
+   "sha256": "f79a45667767f2f9fb5f7a9575a953cd8723464516dcedb42078ccb2112d370a"
   },
   {
    "code": "SP.URB.TOTL.IN.ZS",
@@ -1603,11 +1605,11 @@
    "license": "CC BY-4.0",
    "url": "https://api.worldbank.org/v2/en/indicator/SP.URB.TOTL.IN.ZS?downloadformat=csv",
    "updated": "2026-12-16",
-   "first": 1990,
+   "first": 1960,
    "last": 2025,
    "coverage": 218,
-   "count": 7848,
-   "sha256": "f0aad75f561129b975c0282233c3b695dadbb1181fac2818e7f964e6740b03a7"
+   "count": 14388,
+   "sha256": "8d1809e545785ce9bd65c297f445f5208199498bec575371e779166f97901a51"
   },
   {
    "code": "SP.POP.TOTL",
@@ -1619,11 +1621,11 @@
    "license": "CC BY-4.0",
    "url": "https://api.worldbank.org/v2/en/indicator/SP.POP.TOTL?downloadformat=csv",
    "updated": "2026-12-16",
-   "first": 1990,
+   "first": 1960,
    "last": 2025,
    "coverage": 218,
-   "count": 7848,
-   "sha256": "7eef31224b851c877aceb05142df3b89f526f8746eb5aae801c3b7fb91ad5124"
+   "count": 14358,
+   "sha256": "8e1995b3f1aaf72db361685bd63543928f4fc6270282dfee60aa95c346d0c715"
   },
   {
    "code": "SE.ADT.LITR.ZS",
@@ -1635,11 +1637,11 @@
    "license": "CC BY-4.0",
    "url": "https://api.worldbank.org/v2/en/indicator/SE.ADT.LITR.ZS?downloadformat=csv",
    "updated": "2026-12-16",
-   "first": 1990,
+   "first": 1970,
    "last": 2025,
-   "coverage": 168,
-   "count": 1090,
-   "sha256": "4742821496545df52ef0db6b2196c1257074625f7c3d3c50a50aca1bbf79cead"
+   "coverage": 174,
+   "count": 1213,
+   "sha256": "3fcc4ed466a066438bcdceefafa94abc93de589e9b9501478b42c48f97fe38dc"
   },
   {
    "code": "IT.CEL.SETS.P2",
@@ -1651,11 +1653,11 @@
    "license": "CC BY-4.0",
    "url": "https://api.worldbank.org/v2/en/indicator/IT.CEL.SETS.P2?downloadformat=csv",
    "updated": "2026-12-16",
-   "first": 1990,
+   "first": 1960,
    "last": 2025,
    "coverage": 215,
-   "count": 7217,
-   "sha256": "89ccf5f0bb5b591932981cd77ede03d68276aff97fd300997b520477187d71b2"
+   "count": 10800,
+   "sha256": "f2a6ffd6d572a419696635f476d8ce40b1fbd4e79b6e92e104fe6232f0f6a925"
   },
   {
    "code": "IT.NET.BBND.P2",
@@ -1671,7 +1673,7 @@
    "last": 2025,
    "coverage": 209,
    "count": 4495,
-   "sha256": "9c90546ca68271af3433aaa03adbf948c37e4f1b68c8fba80fbebd384f6f87bc"
+   "sha256": "5e190fc106c89869f0ddb4bb845a673b4bbe5f9153354c1316965b902c4b8bc7"
   },
   {
    "code": "EG.ELC.ACCS.RU.ZS",
@@ -1687,7 +1689,7 @@
    "last": 2024,
    "coverage": 215,
    "count": 6388,
-   "sha256": "0fb0fc0895f8e0f8e759c5ec5d3915f678abf9cfaa4eb83af043e45f0f004d17"
+   "sha256": "a1fc5586c0f4a04fa095050e3b2cd1d992dcd143e535dee9e2ca2a3bde42f03d"
   },
   {
    "code": "EG.ELC.ACCS.UR.ZS",
@@ -1703,7 +1705,7 @@
    "last": 2024,
    "coverage": 215,
    "count": 6729,
-   "sha256": "5bb7d0cfcb9e31fef52ccc5f3b88af5608a44dbe569e944870c64422fdbbfc58"
+   "sha256": "0f9131c53c7146625d39e94520329e06c984a722efb9d495c521dccb0cb1a99f"
   },
   {
    "code": "SP.RUR.TOTL",
@@ -1715,11 +1717,11 @@
    "license": "CC BY-4.0",
    "url": "https://api.worldbank.org/v2/en/indicator/SP.RUR.TOTL?downloadformat=csv",
    "updated": "2026-12-16",
-   "first": 1990,
+   "first": 1960,
    "last": 2025,
    "coverage": 218,
-   "count": 7848,
-   "sha256": "e5d8a648b2e6176cb4082bc8698fb5b7e745fefbeb68a3f0c226cf3e591cfea9"
+   "count": 14358,
+   "sha256": "5a99e343112aa39700f1e049ecafcc35954033debe3a88af4372e7e2bc8c45ea"
   },
   {
    "code": "SH.DYN.MORT",
@@ -1731,11 +1733,11 @@
    "license": "CC BY-4.0",
    "url": "https://api.worldbank.org/v2/en/indicator/SH.DYN.MORT?downloadformat=csv",
    "updated": "2026-12-16",
-   "first": 1990,
+   "first": 1960,
    "last": 2024,
    "coverage": 197,
-   "count": 6895,
-   "sha256": "8c9fdbeb9b39d0f5f25da1d5abec0899140ffd73118a9631ef968386b523102e"
+   "count": 11896,
+   "sha256": "d77887cfae5b4fd1c901944680058ecb798179ae670cac05e7e86c19439a83d8"
   },
   {
    "code": "SP.DYN.TFRT.IN",
@@ -1747,11 +1749,11 @@
    "license": "CC BY-4.0",
    "url": "https://api.worldbank.org/v2/en/indicator/SP.DYN.TFRT.IN?downloadformat=csv",
    "updated": "2026-12-16",
-   "first": 1990,
+   "first": 1960,
    "last": 2024,
    "coverage": 218,
-   "count": 7630,
-   "sha256": "211168a52478461055e9b36e301a12e43c04a78f17eb5f510fc976c98ebee802"
+   "count": 14138,
+   "sha256": "eec51c5496b02d8aaf8c2aa4f00383f74cc13c9ff1c9f347ac622ec4bc5ee2cd"
   },
   {
    "code": "SE.SEC.ENRR",
@@ -1763,11 +1765,11 @@
    "license": "CC BY-4.0",
    "url": "https://api.worldbank.org/v2/en/indicator/SE.SEC.ENRR?downloadformat=csv",
    "updated": "2026-12-16",
-   "first": 1990,
+   "first": 1970,
    "last": 2025,
    "coverage": 208,
-   "count": 4832,
-   "sha256": "ce832e070b7d5764c50751c9ef0d740b6533b1e0483674b8fcdaaee99e08eb38"
+   "count": 7151,
+   "sha256": "d92c087688c61960cef00884c76aa9d98da9c16cf213a003de650ad5482557cc"
   },
   {
    "code": "AG.LND.TOTL.K2",
@@ -1779,11 +1781,11 @@
    "license": "CC BY-4.0",
    "url": "https://api.worldbank.org/v2/en/indicator/AG.LND.TOTL.K2?downloadformat=csv",
    "updated": "2026-12-16",
-   "first": 1990,
+   "first": 1961,
    "last": 2024,
    "coverage": 217,
-   "count": 7377,
-   "sha256": "fce27deee55d34086d20aa3d19dc5b8e629b2a2c71ceefc54d85db5a0b970394"
+   "count": 12626,
+   "sha256": "45f1706734f031aded14573c58cfa421325035f840133408635cdf2082b7ddc2"
   }
  ]
 }
