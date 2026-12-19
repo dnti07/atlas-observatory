@@ -1,0 +1,226 @@
+.change .changeTitle,
+.changeTop,
+.changeInfo,
+.changePlayer,
+.endpoints {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.changeTitle h1 {
+  font-size: clamp(60px, 6.4vw, 104px);
+  margin: 6px 0 20px;
+}
+.changeTitle p,
+.changeInfo p {
+  max-width: 48ch;
+}
+.changeControls {
+  display: grid;
+  grid-template-columns: minmax(190px, 1fr) 120px 120px auto;
+  gap: 16px;
+  align-items: end;
+  font-size: 14px;
+  margin: 10px 0 24px;
+}
+.changeControls label {
+  color: var(--muted);
+  min-width: 0;
+}
+.changeControls select {
+  width: 100%;
+  display: block;
+  margin-top: 5px;
+  padding: 11px;
+}
+.change .row {
+  gap: 10px;
+}
+.change button {
+  padding: 11px 14px;
+  font-size: 14px;
+}
+.changeSheet {
+  background:
+    radial-gradient(ellipse at 18% 10%, #1d3344, transparent 68%), #0a1420;
+  --ink: #f6f1e9;
+  --gold: #efc987;
+  --ice: #b8dfee;
+  --muted: #c3d3de;
+  --line: #435462;
+  --panel: #101e2a;
+  color-scheme: dark;
+  color: var(--ink);
+  border: 1px solid #876e4b;
+  padding: 0 3%;
+}
+.changeTop {
+  padding: 24px 0;
+}
+.changeTop h2 {
+  margin: 0 0 7px;
+  font-size: clamp(30px, 3.1vw, 50px);
+}
+.changeTop span,
+.endpoints,
+.changeDelta {
+  font:
+    14px/1.55 "IBM Plex Mono",
+    monospace;
+  color: var(--muted);
+}
+.changePlayer {
+  gap: 10px;
+}
+.changePlayer strong {
+  font:
+    48px/1 "Instrument Serif",
+    serif;
+  color: var(--gold);
+  min-width: 85px;
+}
+.changePlayer button:first-of-type {
+  color: #0b141c;
+  background: var(--gold);
+  min-width: 110px;
+}
+.changeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.changePlace {
+  border-top: 1px solid var(--line);
+  padding: 18px 6% 20px 0;
+  min-width: 0;
+}
+.changePlace:nth-child(even) {
+  border-left: 1px solid var(--line);
+  padding-right: 0;
+  padding-left: 6%;
+}
+.changePlace:only-child {
+  grid-column: 1/-1;
+  padding-right: 0;
+}
+.changePlace select {
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  padding: 2px 6px 2px 0;
+  font:
+    clamp(26px, 2.3vw, 38px)/1.15 "Instrument Serif",
+    serif;
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.changePlace option {
+  font:
+    16px Inter,
+    sans-serif;
+  background: #101e2a;
+}
+.endpoints {
+  margin: 12px 0 0;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.endpoints span:last-child {
+  text-align: right;
+}
+.changePlace .pastLine {
+  width: 100%;
+  height: auto;
+  display: block;
+  max-height: 205px;
+}
+.changeDelta {
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.changeDelta b {
+  color: var(--gold);
+  font-size: 1.22em;
+  font-weight: 400;
+}
+.changeInfo {
+  margin: 12px 0 26px;
+}
+.changeInfo p {
+  font-size: 14px;
+  color: var(--muted);
+  max-width: 64ch;
+}
+.change .copyUrl {
+  width: 100%;
+  padding: 12px;
+}
+@media (max-width: 930px) {
+  .changeInfo,
+  .changeTitle,
+  .changeTop {
+    flex-wrap: wrap;
+  }
+  .changeControls {
+    grid-template-columns: minmax(0, 1fr) 110px 110px;
+  }
+  .changeControls .row {
+    grid-column: 1/-1;
+  }
+  .change .changeTitle {
+    display: block;
+  }
+  .changeTitle p {
+    margin: -6px 0 24px;
+  }
+  .change .row {
+    gap: 6px;
+  }
+  .endpoints {
+    font-size: 12px;
+  }
+}
+@media (max-width: 720px) {
+  .changeGrid {
+    display: block;
+  }
+  .changePlace,
+  .changePlace:nth-child(even) {
+    border-left: none;
+    padding: 16px 0;
+  }
+  .changeSheet {
+    margin-inline: -3vw;
+  }
+  .changeControls {
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .changeControls label:first-child {
+    grid-column: 1/-1;
+  }
+  .changeTop {
+    gap: 8px;
+    padding: 16px 0;
+  }
+  .changePlayer strong {
+    font-size: 38px;
+    min-width: 70px;
+  }
+  .change button {
+    padding: 10px 8px;
+    font-size: 13px;
+  }
+  .changeInfo {
+    gap: 5px;
+  }
+  .change .row {
+    gap: 7px;
+  }
+  .changePlace select {
+    font-size: 29px;
+  }
+  .changePlayer button:first-of-type {
+    min-width: 92px;
+  }
+}

@@ -2021,3 +2021,8 @@ body:has(.glass[open]) {
     padding: 6px 0;
   }
 }
+@media (max-width: 740px) {
+  .vizTabs a:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+}

@@ -5,6 +5,8 @@ import { useResource } from "./resources";
 import { MotionControl } from "./MotionControl";
 import { advisory, chartData, flagged, researchCode } from "./quality";
 import { Sparkline } from "./Sparkline";
+import { changeLink } from "./change";
+const Change = dynamic(() => import("./Change"));
 const Visuals = dynamic(() => import("./Visuals"));
 const MotionMap = dynamic(() => import("./MotionMap"));
 import Globe from "./Globe";
@@ -35,6 +37,7 @@ export default function Page() {
   const [rankIndex, rankLayer] = useState(26);
   const [mapIndex, mapLayer] = useState(0);
   const [path, navigate] = useState("Home");
+  const [query, setQuery] = useState("");
   const [light, theme] = useState(false);
   const [year, setYear] = useState(2022);
   const [ids, choose] = useState(["IND", "BRA"]);
@@ -50,11 +53,13 @@ export default function Page() {
       theme(localStorage.getItem("atlas-theme") === "light");
     } catch {}
     const sync = () => {
-      const route = location.hash.slice(1);
+      const fragment = location.hash.slice(1);
+      const route = fragment.startsWith("Change?") ? "Change" : fragment;
+      setQuery(route === "Change" ? fragment.slice(7) : "");
       navigate(
         pages.includes(route) ||
           route === "Fifteenth" ||
-          ["Motion", "Ages", "Rankings"].includes(route) ||
+          ["Motion", "Ages", "Rankings", "Change"].includes(route) ||
           worlds.some((w) => w.name === route) ||
           (/^Event[0-9]+$/.test(route) && events[+route.slice(5)]) ||
           /^Story[0-8]$/.test(route)
@@ -75,11 +80,13 @@ export default function Page() {
   const home = path === "Home",
     map = path === "Motion",
     explore = path === "Explore";
+  const change = path === "Change";
   const visual = ["Visuals", "Ages", "Rankings"].includes(path);
   const n = article ? storyMetrics[story] : map ? mapIndex : home ? 0 : index;
   const needsSeries = home || explore || map || path === "Compare" || !!article;
   const directory = useResource<Catalog>(
-    ready && (needsSeries || visual || path === "Methods" || path === "Data")
+    ready &&
+      (needsSeries || visual || change || path === "Methods" || path === "Data")
       ? "data/index"
       : undefined,
   );
@@ -107,6 +114,7 @@ export default function Page() {
     ["Rankings", "Rankings"],
     ["Ages", "Age structure"],
     ["Motion", "Time lapse"],
+    ["Change", "Then & now"],
   ];
   const error = directory.failed || series.failed || profile.failed;
   function pick(id: string) {
@@ -231,7 +239,7 @@ export default function Page() {
                 ((eventIndex >= 0 || path === "Fifteenth") &&
                   p === "History") ||
                 (article && p === "Stories") ||
-                ((visual || map) && p === "Visuals")
+                ((visual || change || map) && p === "Visuals")
                   ? "page"
                   : undefined
               }
@@ -358,7 +366,10 @@ export default function Page() {
                   Trace a single measure across three places, year by year. Look
                   for the gaps as well as the turning points.
                 </p>
-                <a href="#Compare">Open comparison studio ↗</a>
+                <div className="row">
+                  <a href="#Change">Then &amp; now · make a chart ↗</a>
+                  <a href="#Compare">Open comparison studio ↗</a>
+                </div>
               </div>
             </section>
           </>
@@ -380,7 +391,7 @@ export default function Page() {
         {!home && needsSeries && !data && !error && (
           <p role="status">Loading observations…</p>
         )}
-        {(map || visual) && (
+        {(map || change || visual) && (
           <div className="vizTabs" aria-label="Visual studies">
             {tabs.map(([route, label]) => (
               <a
@@ -393,6 +404,9 @@ export default function Page() {
             ))}
           </div>
         )}
+        {change && catalog && (
+          <Change key={query} catalog={catalog} query={query} />
+        )}
         {visual && catalog && (
           <Visuals
             key={path}
@@ -403,7 +417,7 @@ export default function Page() {
             open={opening}
           />
         )}
-        {visual && !catalog && !error && (
+        {(visual || change) && !catalog && !error && (
           <p role="status">Loading catalogue…</p>
         )}
         {code === researchCode && needsSeries && (
@@ -468,6 +482,9 @@ export default function Page() {
                 <div className="row">
                   <a className="cta" href="#Compare">
                     Compare places ↗
+                  </a>
+                  <a href={changeLink(catalog.indicators[n].code, [selected])}>
+                    Then &amp; now ↗
                   </a>
                   <a href="#Rankings" onClick={() => rankLayer(n)}>
                     Rank this measure ↗
@@ -536,6 +553,12 @@ export default function Page() {
                 <h2>Across borders</h2>
                 <a className="compareViz" href="#Visuals">
                   Plot two measures together ↗
+                </a>{" "}
+                <a
+                  className="compareViz"
+                  href={changeLink(catalog.indicators[n].code, ids)}
+                >
+                  Make a shareable chart ↗
                 </a>
                 <div className="row">
                   {metric}
@@ -624,6 +647,15 @@ export default function Page() {
                     View the {labels[n].toLowerCase()} time lapse ↗
                   </a>
                 )}
+                <a
+                  className="storyFilm"
+                  href={changeLink(
+                    catalog.indicators[n].code,
+                    article.slice(5),
+                  )}
+                >
+                  Compare years and save a chart ↗
+                </a>
                 <h3>Where the measure stops</h3>
                 <p>{article[4]}</p>
                 <div className="row">
@@ -694,6 +726,12 @@ export default function Page() {
                             Watch over time ↗
                           </a>
                         )}
+                        <a
+                          className="dataAction"
+                          href={changeLink(m.code, ids)}
+                        >
+                          Compare years ↗
+                        </a>
                         <Source index={i} catalog={catalog} />
                       </details>
                     ),
@@ -738,6 +776,16 @@ export default function Page() {
                   and economies without an observation that year. Equal values
                   share a rank and the next rank skips the tie. Regional groups
                   follow the current catalogue even for historical years.
+                </p>
+                <h3>Then &amp; now</h3>
+                <p>
+                  Each small chart starts at zero and shares a scale with the
+                  other selected places. The printed change subtracts the first
+                  observation from the last using stored precision. Percentages
+                  are compared in percentage points. If either endpoint is
+                  missing or flagged we leave the change blank in the export.
+                  The comparison CSV marks those gaps explicitly. Original
+                  series downloads preserve the source numbers.
                 </p>
                 <h3>Time-lapse maps</h3>
                 <p>
@@ -824,6 +872,25 @@ export default function Page() {
               civilisation reach people. Explore Earth, Infrastructure,
               Humanity, Intelligence and Discovery through the collection and
               its historical archive.
+            </p>
+            <h3>Why I built ATLAS</h3>
+            <p>
+              I started ATLAS just because I felt like making it. I had nothing
+              particular in mind. Then I found myself wondering what a place
+              would look like if I could turn the clock back. How many people
+              were online in India in 2000? What would the same chart look like
+              for Japan?
+            </p>
+            <p>
+              One question kept leading to another. That’s why you can move a
+              year, change a country and open the source behind a number.
+            </p>
+            <p>Mohammad Hammad Faridi · Founder</p>
+            <p>
+              <a href="#Change">Try Then &amp; now →</a> &nbsp;{" "}
+              <a href={github + "/blob/main/docs/project-report.md"}>
+                Read the project report ↗
+              </a>
             </p>
             <p>ATLAS has no institutional affiliation or endorsement.</p>
             <a href={github + "/issues"}>

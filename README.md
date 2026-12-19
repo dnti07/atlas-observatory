@@ -9,6 +9,14 @@
 [![Web tests and Pages](https://github.com/dnti07/atlas-observatory/actions/workflows/pages.yml/badge.svg)](https://github.com/dnti07/atlas-observatory/actions/workflows/pages.yml)
 [![Research integrity](https://github.com/dnti07/atlas-observatory/actions/workflows/research.yml/badge.svg)](https://github.com/dnti07/atlas-observatory/actions/workflows/research.yml)
 
+## Then & Now
+
+[![Annual internet use from 2000 to 2022, comparing India, Brazil, Japan and the United States](docs/then-now.jpg)](https://dnti07.github.io/atlas-observatory/#Change)
+
+[Make a comparison](https://dnti07.github.io/atlas-observatory/#Change) across up to four places. Choose two years and replay the observations in between. Share the exact selection, save a scalable SVG chart or download the annual comparison as CSV. All panels use a common scale. Missing or flagged endpoints leave the change unavailable.
+
+[Why I built ATLAS · A founder’s report](docs/project-report.md) walks through the choices behind the observatory, a worked example and the limits of the evidence.
+
 ## Visual studies
 
 [![GDP per person and life expectancy in 2022. The gold trail follows India through time.](docs/visuals.jpg)](https://dnti07.github.io/atlas-observatory/#Visuals)

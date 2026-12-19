@@ -491,3 +491,84 @@ test("Water time lapse opens its own story and rankings", async ({ page }) => {
   await page.getByRole("link", { name: /Watch the rankings/ }).click();
   await expect(page.getByLabel("Rank measure")).toHaveValue("23");
 });
+
+test("Then and now replays, restores shared views and exports a chart and annual data", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./#Change", { waitUntil: "networkidle" });
+  await expect(page.locator(".changePlace")).toHaveCount(4);
+  await expect(page.locator(".changeDelta").first()).toContainText("+55.37 pp");
+  await page.getByRole("button", { name: "Remove last" }).click();
+  await page.getByLabel("Change measure").selectOption("23");
+  await page.getByLabel("Comparison place 3").selectOption("WLD");
+  await page.getByLabel("To year").selectOption("2024");
+  await expect(page.locator(".changeDelta").first()).toContainText("+16.23 pp");
+  await expect(page).toHaveURL(/#Change\?i=SH.H2O.BASW.ZS.*to=2024/);
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.getByLabel("Comparison place 3")).toHaveValue("WLD");
+  await expect(page.getByLabel("To year")).toHaveValue("2024");
+  await page.getByRole("button", { name: "Play years" }).click();
+  await expect(page.locator(".changePlayer strong")).toHaveText(/200[1-9]/);
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await page.getByRole("button", { name: "Show end" }).click();
+  await expect(page.locator(".changePlayer strong")).toHaveText("2024");
+  for (const [kind, ext] of [
+    ["chart", "svg"],
+    ["CSV", "csv"],
+  ]) {
+    const ready = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Save " + kind }).click();
+    const dl = await ready;
+    expect(dl.suggestedFilename()).toBe(
+      "ATLAS-SH.H2O.BASW.ZS-2000-2024." + ext,
+    );
+    const body = await (
+      await import("node:fs/promises")
+    ).readFile(await dl.path(), "utf8");
+    if (ext === "svg") {
+      expect(body).toContain("World Bank WDI");
+      expect(body).toContain("+16.23 percentage points");
+      expect(
+        await page.evaluate(
+          (s) =>
+            new DOMParser()
+              .parseFromString(s, "image/svg+xml")
+              .querySelectorAll("parsererror").length,
+          body,
+        ),
+      ).toBe(0);
+    } else {
+      expect(body.split("\r\n")).toHaveLength(76);
+      expect(body).toContain('"IND","2000","79.4918924474821"');
+    }
+  }
+  await page.getByText("All years and exact values").click();
+  await expect(page.locator(".change tbody tr")).toHaveCount(25);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
+  const issues = (await new AxeBuilder({ page }).analyze()).violations.filter(
+    (v) => ["serious", "critical"].includes(v.impact || ""),
+  );
+  expect(issues.map((v) => [v.id, v.nodes[0].target])).toEqual([]);
+});
+
+test("Then and now recovers from invalid links and labels missing and withheld years", async ({
+  page,
+}) => {
+  await page.goto("./#Change?places=IND,IND");
+  await page.getByRole("link", { name: /Open the default comparison/ }).click();
+  await page.getByLabel("From year").selectOption("1991");
+  await expect(page.locator(".changeDelta").first()).toContainText(
+    "No comparison",
+  );
+  await page.goto("./#Change?i=GB.XPD.RSDV.GD.ZS&places=VEN&from=2009&to=2015");
+  await expect(page.locator(".endpoints")).toContainText("Flagged");
+  await expect(page.locator(".changeDelta")).toContainText("No comparison");
+  await expect(page.locator(".advisory").first()).toContainText("24 readings");
+  await page.getByRole("button", { name: "+ Add place" }).click();
+  await expect(page.locator(".changePlace")).toHaveCount(2);
+});

@@ -37,3 +37,9 @@ Visuals.tsx loads on demand. Relationships reads two indicator files, Rankings r
 - Age structure divides the complete circle by the sum of the three published shares to absorb rounding. Labels show the underlying shares. Missing groups suppress the arcs. Tests verify all 14,388 triplets within 0.001 percentage points of 100.
 - Annual data is always the analytical unit. Transitions connect displayed frames only. Region labels follow the current World Bank directory throughout the series. A changing set of reporting economies can change a rank.
 - quality.ts masks the 24 flagged observations in GB.XPD.RSDV.GD.ZS for VEN and WLD during 2005–2016. It leaves raw files, API values and CSV exports unchanged. The release test enumerates every observation above 100 in the source and checks the precise set. A refresh that changes this set requires a new review of the rule, editorial copy and tests.
+
+## ADR 005 · Reproducible comparisons
+
+The Then & Now route uses source codes and calendar years in the URL fragment. A selection accepts one to four unique catalogue codes and two ordered dates within the indicator’s publication window. A malformed link opens a recovery action. Edits replace the current history entry so changing a selection does not fill browser history. No server-side storage or account is needed.
+
+The display and export paths share a single data transformation. Endpoint subtraction uses source precision. Percentages produce differences in percentage points. The renderer fixes the scale across all selected observations, breaks lines at gaps and preserves isolated points. Playback changes the visible year while export always covers the full selected period. The annual comparison CSV includes a status per year and writes the derived change only on each final row. Original source downloads remain unmodified.

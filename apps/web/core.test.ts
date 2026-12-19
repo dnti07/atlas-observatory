@@ -165,3 +165,63 @@ it("matches each story to a series and restricts the map to percentage layers", 
   expect(new Set(mapLayers).size).toBe(15);
   for (const i of mapLayers) expect(units[i].startsWith("%")).toBe(true);
 });
+
+import {
+  readSelection,
+  changeLink,
+  compareEnds,
+  changeCSV,
+  changeUnit,
+} from "./app/change";
+import type { Catalog } from "./app/core";
+const release = catalog as Catalog;
+it("round trips comparisons with stable source codes and one to four places", () => {
+  const expected = { index: 23, places: ["IND", "WLD"], from: 2000, to: 2024 };
+  const link = changeLink("SH.H2O.BASW.ZS", expected.places, 2000, 2024);
+  expect(readSelection(release, link.split("?")[1])).toEqual(expected);
+  for (const field of [
+    "i=bad",
+    "places=IND,IND",
+    "places=IND,BRA,JPN,WLD,USA",
+    "from=1999.5",
+    "from=2022&to=1999",
+    "to=2027",
+    "places=constructor",
+    "places=__proto__",
+    "places=XXX",
+    "places=",
+  ])
+    expect(readSelection(release, field), field).toBeNull();
+  for (const m of catalog.indicators) {
+    const s = readSelection(release, "i=" + m.code)!;
+    expect(s.from).toBeGreaterThanOrEqual(m.first);
+    expect(s.to).toBeLessThanOrEqual(m.last);
+    expect(s.from).toBeLessThan(s.to);
+  }
+});
+it("calculates differences before rounding and preserves sparse years", () => {
+  const sel = { index: 0, from: 1990, to: 1992, places: ["IND", "BRA"] };
+  const data = {
+    IND: Array(30).fill(null).concat([0, null, 2.009]),
+    BRA: Array(30).fill(null).concat([null, 0, 3]),
+  };
+  const r = compareEnds(release, data, sel);
+  expect(r[0].delta).toBe(2.009);
+  expect(r[1].delta).toBeNull();
+  expect(r[0].observations[1].state).toBe("missing");
+  expect(changeUnit(0)).toBe("percentage points");
+  expect(changeUnit(14)).toBe("percentage points");
+  expect(changeUnit(2)).toBe("years at birth");
+  const file = changeCSV(release, r, sel);
+  expect(file.split("\r\n")).toHaveLength(7);
+  expect(file).toContain('"IND","1990","0","reported"');
+  expect(file).toContain('"IND","1991","","missing"');
+});
+it("identifies an advisory without exporting a flagged change", () => {
+  const s = { index: 3, places: ["VEN"], from: 2016, to: 2017 };
+  const raw = { VEN: Array(56).fill(null).concat([1001, 2]) };
+  const table = compareEnds(release, raw, s);
+  expect(table[0].delta).toBeNull();
+  expect(changeCSV(release, table, s)).toContain('"VEN","2016","","flagged"');
+  expect(raw.VEN[56]).toBe(1001);
+});

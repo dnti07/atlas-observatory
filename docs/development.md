@@ -96,3 +96,10 @@ The 24 R&D shares above 100% remain unresolved. Check the next WDI download agai
 ### Theme accessibility follow-up
 
 The [initial browser run](https://github.com/dnti07/atlas-observatory/actions/runs/50388312618) detected a short contrast loss when changing themes. The foreground and background crossed in brightness as they faded. Reproduced the transition locally at a minimum sampled contrast of 1.43 to 1. Updated style.css so both colours change immediately while the chart geometry and interaction effects retain their motion. The light theme now measured 6.5 to 1 for the affected tab. atlas.spec.ts samples 48 frames across three switches in addition to the axe scan. All three visual studies passed the targeted Chromium rerun. The table above reflects the corrected build.
+
+## 19 December 2026 · Then & Now
+
+- Added Change.tsx, change.ts and change.css. The page links comparisons from profiles, the studio, the data library and field notes. A share link stores the source code, years and ordered place codes in the URL fragment. A CSV includes every chosen year with reported, missing or flagged status. SVG files retain source credits, units and the calculation period.
+- Added the founder’s report, example chart, About note and README links. Updated core.test.ts, atlas.spec.ts and measure.mjs. The view loads one indicator file on demand and introduces no runtime package.
+- Local production export passed 17 unit cases and 15 Chromium scenarios including reload, invalid links, missing data, keyboard controls, playback, export parsing and automated accessibility checks. Layout checked between 320 and 1440 pixels. The release workflows cover the other browser engines and research service.
+- Share links point to the current deployment. Archive the downloaded files with the Git revision for fixed results. Next checks include physical touch devices and an independent accessibility review of the new controls.
