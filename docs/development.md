@@ -103,3 +103,11 @@ The [initial browser run](https://github.com/dnti07/atlas-observatory/actions/ru
 - Added the founder’s report, example chart, About note and README links. Updated core.test.ts, atlas.spec.ts and measure.mjs. The view loads one indicator file on demand and introduces no runtime package.
 - Local production export passed 17 unit cases and 15 Chromium scenarios including reload, invalid links, missing data, keyboard controls, playback, export parsing and automated accessibility checks. Layout checked between 320 and 1440 pixels. The release workflows cover the other browser engines and research service.
 - Share links point to the current deployment. Archive the downloaded files with the Git revision for fixed results. Next checks include physical touch devices and an independent accessibility review of the new controls.
+
+## 20 December 2026 · Connected World III
+
+- Frontispiece, Globe, globeDraw, page, layout and edition.css update the globe, mobile navigation, theme and motion. Finder and searchIndex support keyboard search across places, measures, experiments, stories and historical entries.
+- Portraits, portrait, engrave and portraits.css implement the print room. The three small images in public/prints are reduced exports of the real prints in the README. The print code loads on demand. No runtime package was added.
+- core.test.ts and atlas.spec.ts now cover fixed thresholds, archive search, data status, link restoration, theme contrast, country handoff and downloaded PNG dimensions. All 21 unit checks and 18 local Chromium scenarios passed. The first mobile pass exposed a decorative overflow and a second hidden dialog that confused gallery selection. Clipping the bezel and mounting search on demand fixed both.
+- Local production checks at 1,440 × 900 measured 1,884,777 decoded resource bytes on Home, including one indicator series, versus 1,782,271 before this edition. The 45 synthetic drag intervals had a median and 95th percentile of 33 ms in both runs. These numbers describe a single headless environment. They do not predict frame rates on phones.
+- Keep the data advisory in place. Next, test the print download in mobile Safari on physical hardware and repeat an assisted reading of the source disclosures. The PNG contains flattened text. Use the web page for accessible readings.

@@ -1,0 +1,279 @@
+.portraitSuite {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 1fr);
+  grid-template-rows: 1fr auto 1fr auto;
+  gap: 0 8%;
+  align-items: start;
+}
+.studio {
+  grid-column: 1;
+  grid-row: 1/3;
+  min-width: 0;
+  align-self: end;
+}
+.pressIntro h1 {
+  font-size: clamp(64px, 6.5vw, 106px);
+  margin: 20px 0;
+}
+.pressIntro p {
+  font-size: clamp(16px, 1.25vw, 19px);
+  max-width: 44ch;
+}
+.pressFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 30px;
+}
+.pressFields label,
+.pressYear,
+.pressActions small {
+  display: block;
+  color: var(--muted);
+  font:
+    12px "IBM Plex Mono",
+    monospace;
+  min-width: 0;
+}
+.pressFields select {
+  display: block;
+  width: 100%;
+  padding: 14px 8px;
+  margin-top: 6px;
+  font:
+    14px Inter,
+    sans-serif;
+  text-overflow: ellipsis;
+}
+.pressYear,
+.pressActions > div,
+.pressThemes,
+.pressThemes button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pressYear strong {
+  font:
+    40px "Instrument Serif",
+    serif;
+}
+.pressYear {
+  margin: 19px 0;
+}
+.pressYear button {
+  padding: 0;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 50%;
+  font: 22px Inter;
+}
+.portraitSuite button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.pressThemes {
+  gap: 8px;
+}
+.pressThemes button {
+  flex: 1;
+  justify-content: center;
+  font-size: 13px;
+  padding: 12px 4px;
+  background: none;
+  gap: 8px;
+}
+.pressThemes button[aria-pressed="true"] {
+  color: var(--gold);
+  border-color: currentColor;
+}
+.pressThemes i {
+  border-radius: 50%;
+  width: 17px;
+  height: 17px;
+  border: 1px solid #918576;
+}
+.printFrame {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1/4;
+  width: min(100%, 67vh);
+  min-width: 0;
+  place-self: center;
+  aspect-ratio: 4/5;
+  box-shadow:
+    0 22px 48px #0004,
+    0 0 0 1px #9d90786b;
+  background: var(--panel);
+}
+.printFrame canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.printFrame canvas[hidden] {
+  display: none;
+}
+.printFrame p {
+  position: absolute;
+  inset: 40% 8% auto;
+  text-align: center;
+}
+.pressActions {
+  grid-column: 1;
+  grid-row: 3;
+  margin-top: 25px;
+  min-width: 0;
+}
+.pressActions button {
+  padding: 15px 24px;
+  font-size: 14px;
+}
+.pressActions small {
+  margin-top: 14px;
+}
+.pressActions input {
+  width: 100%;
+  background: var(--panel);
+  padding: 10px;
+}
+.pressNotes {
+  grid-column: 1/-1;
+  grid-row: 4;
+  margin-top: 66px;
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+.pressEvidence {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  margin: 28px 0;
+}
+.pressEvidence > div {
+  border-top: 1px solid var(--gold);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pressEvidence h3 {
+  font-size: clamp(28px, 2.3vw, 42px);
+  min-height: 2.15em;
+}
+.pressEvidence span,
+.pressEvidence strong {
+  display: block;
+}
+.pressEvidence span {
+  min-height: 3em;
+  color: var(--muted);
+  font-size: 14px;
+}
+.pressEvidence strong {
+  font-size: clamp(17px, 1.65vw, 26px);
+}
+.pressEvidence button {
+  background: none;
+  padding: 12px 0;
+  border: 0;
+}
+.pressEvidence summary {
+  font-size: 15px;
+}
+@media (max-width: 1000px) {
+  .portraitSuite {
+    gap: 0 4%;
+  }
+  .pressEvidence {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pressThemes button {
+    font-size: 12px;
+  }
+  .pressIntro h1 {
+    font-size: 56px;
+  }
+}
+@media (max-width: 810px) {
+  .portraitSuite {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 540px;
+    margin: auto;
+  }
+  .studio {
+    width: 100%;
+  }
+  .printFrame {
+    margin: 24px auto 0;
+    width: min(100%, 440px);
+  }
+  .pressIntro h1 {
+    font-size: clamp(43px, 11.8vw, 62px);
+    margin: 10px 0;
+  }
+  .pressIntro p {
+    font-size: 14px;
+    margin: 6px 0;
+  }
+  .pressFields {
+    margin-top: 14px;
+    gap: 8px;
+  }
+  .pressYear {
+    margin: 8px 0;
+  }
+  .pressActions {
+    text-align: center;
+  }
+  .pressActions > div {
+    justify-content: center;
+  }
+  .pressThemes button {
+    gap: 5px;
+  }
+  .pressThemes i {
+    width: 13px;
+    height: 13px;
+  }
+  .pressYear strong {
+    font-size: 32px;
+  }
+  .pressEvidence h3 {
+    min-height: 0;
+  }
+  .pressEvidence span {
+    min-height: 0;
+  }
+  .pressNotes {
+    margin-top: 32px;
+  }
+}
+@media (max-width: 530px) {
+  .pressEvidence {
+    grid-template-columns: 1fr;
+  }
+  .pressEvidence h3 {
+    margin: 14px 0;
+  }
+  .pressEvidence strong {
+    font-size: 24px;
+  }
+  .pressActions button {
+    padding: 14px 17px;
+  }
+}
+@media (max-width: 380px) {
+  .pressThemes button {
+    font-size: 11px;
+  }
+  .pressYear {
+    gap: 8px;
+  }
+  .pressThemes {
+    gap: 5px;
+  }
+  .pressFields select {
+    font-size: 12px;
+  }
+}

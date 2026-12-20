@@ -9,6 +9,20 @@
 [![Web tests and Pages](https://github.com/dnti07/atlas-observatory/actions/workflows/pages.yml/badge.svg)](https://github.com/dnti07/atlas-observatory/actions/workflows/pages.yml)
 [![Research integrity](https://github.com/dnti07/atlas-observatory/actions/workflows/research.yml/badge.svg)](https://github.com/dnti07/atlas-observatory/actions/workflows/research.yml)
 
+## Volume III · The Print Room
+
+[![An ATLAS print with India highlighted on a globe and four published series below](docs/portraits.jpg)](https://dnti07.github.io/atlas-observatory/#Portraits)
+
+[Make a country portrait](https://dnti07.github.io/atlas-observatory/#Portraits). Choose a year between 1960 and 2025, one of eight collections and a paper colour. Download a 2,000 × 2,500 PNG or copy a link to the selection. The same file supplies every displayed value and every point of its history. Each line has its own scale and stops at the chosen year. Historical dates use the current boundary file.
+
+| Open a print | What to look for |
+| --- | --- |
+| [India · everyday life, 2022](https://dnti07.github.io/atlas-observatory/#Portraits?place=IND&year=2022&set=0&style=0) | Compare internet use and access to electricity. |
+| [Japan · generations, 2022](https://dnti07.github.io/atlas-observatory/#Portraits?place=JPN&year=2022&set=1&style=1) | Follow three age groups alongside the total population. |
+| [Brazil · everyday life, 2022](https://dnti07.github.io/atlas-observatory/#Portraits?place=BRA&year=2022&set=0&style=2) | Move the year back to 2000. Which lines have gaps? |
+
+The opening globe has four population-share layers. Play the years on one colour scale, then select a country or the published World figure to read the underlying series. Use **/** or **Ctrl / Command + K** to look up a capital, country code, measure, story or archive entry. Arrow keys move through matches, Enter opens one and Escape returns to the page.
+
 ## Then & Now
 
 [![Annual internet use from 2000 to 2022, comparing India, Brazil, Japan and the United States](docs/then-now.jpg)](https://dnti07.github.io/atlas-observatory/#Change)

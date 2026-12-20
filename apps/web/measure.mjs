@@ -15,6 +15,7 @@ try {
     "Rankings",
     "Ages",
     "Change",
+    "Portraits",
   ]) {
     const page = await browser.newPage({
       viewport: { width: 1440, height: 900 },

@@ -10,6 +10,11 @@ const Change = dynamic(() => import("./Change"));
 const Visuals = dynamic(() => import("./Visuals"));
 const MotionMap = dynamic(() => import("./MotionMap"));
 import Globe from "./Globe";
+import Finder from "./Finder";
+import Frontispiece from "./Frontispiece";
+import { printLink, initial, collections } from "./portrait";
+const Portraits = dynamic(() => import("./Portraits"));
+
 import Trend from "./Trend";
 import Source from "./Source";
 import { Data, Catalog, fmt, base } from "./core";
@@ -26,6 +31,7 @@ const pages = [
   "Explore",
   "Compare",
   "Visuals",
+  "Portraits",
   "Stories",
   "Data",
   "Methods",
@@ -35,6 +41,7 @@ const github = "https://github.com/dnti07/atlas-observatory";
 export default function Page() {
   const [ready, setReady] = useState(false);
   const [rankIndex, rankLayer] = useState(26);
+  const [front, layerFront] = useState(0);
   const [mapIndex, mapLayer] = useState(0);
   const [path, navigate] = useState("Home");
   const [query, setQuery] = useState("");
@@ -54,8 +61,10 @@ export default function Page() {
     } catch {}
     const sync = () => {
       const fragment = location.hash.slice(1);
-      const route = fragment.startsWith("Change?") ? "Change" : fragment;
-      setQuery(route === "Change" ? fragment.slice(7) : "");
+      const route = /^(Change|Portraits)\?/.test(fragment)
+        ? fragment.split("?")[0]
+        : fragment;
+      setQuery(fragment.slice(route.length + 1));
       navigate(
         pages.includes(route) ||
           route === "Fifteenth" ||
@@ -82,11 +91,22 @@ export default function Page() {
     explore = path === "Explore";
   const change = path === "Change";
   const visual = ["Visuals", "Ages", "Rankings"].includes(path);
-  const n = article ? storyMetrics[story] : map ? mapIndex : home ? 0 : index;
+  const n = article
+    ? storyMetrics[story]
+    : map
+      ? mapIndex
+      : home
+        ? front
+        : index;
   const needsSeries = home || explore || map || path === "Compare" || !!article;
   const directory = useResource<Catalog>(
     ready &&
-      (needsSeries || visual || change || path === "Methods" || path === "Data")
+      (needsSeries ||
+        visual ||
+        change ||
+        path === "Portraits" ||
+        path === "Methods" ||
+        path === "Data")
       ? "data/index"
       : undefined,
   );
@@ -249,6 +269,15 @@ export default function Page() {
           ))}
         </nav>
         <div className="preferences">
+          <Finder
+            pages={pages}
+            select={(id, measure) => {
+              if (id) pick(id);
+              else if (measure !== undefined) layer(measure);
+              if (id || measure !== undefined) setYear(2022);
+              search("");
+            }}
+          />
           <MotionControl />
           <button
             aria-label="Switch theme"
@@ -259,7 +288,25 @@ export default function Page() {
               } catch {}
             }}
           >
-            {light ? "☾" : "☼"}
+            <svg
+              viewBox="0 0 24 24"
+              width="21"
+              height="21"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.45"
+              strokeLinecap="round"
+            >
+              {light ? (
+                <path d="M19.5 15A8.5 8.5 0 0 1 9 4a8.6 8.6 0 1 0 10.5 11Z" />
+              ) : (
+                <>
+                  <circle cx="12" cy="12" r="4.5" />
+                  <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+                </>
+              )}
+            </svg>
           </button>
         </div>
       </header>
@@ -272,43 +319,43 @@ export default function Page() {
         )}
         {home && (
           <>
-            <section className="hero split">
+            <Frontispiece
+              catalog={catalog}
+              data={data}
+              index={front}
+              layer={layerFront}
+              pick={(id, y) => opening(id || selected, front, y)}
+              read={setYear}
+            />
+            <a className="printLead" href="#Portraits">
               <div>
-                <small className="eyebrow">
-                  VOL. II &nbsp; / &nbsp; CONNECTED WORLD
-                </small>
-                <h1>
-                  The world is more <em>connected</em> than it appears.
-                </h1>
+                <small className="eyebrow">THE PRINT ROOM</small>
+                <h2>
+                  A place, <em>in time.</em>
+                </h2>
                 <p>
-                  Explore the systems, discoveries and forces shaping human
-                  civilisation.
+                  Make a portrait of a country in a year you remember. Choose a
+                  set of four histories and keep a print with the sources
+                  attached.
                 </p>
-                <div className="row">
-                  <a className="cta" href="#Explore">
-                    Explore the World &nbsp; ↗
-                  </a>
-                  <a href="#Story0" onClick={() => setYear(2022)}>
-                    Discover a Story →
-                  </a>
-                </div>
+                <span>Create a portrait ↗</span>
               </div>
-              {catalog && data ? (
-                <Globe
-                  catalog={catalog}
-                  hero
-                  data={data}
-                  year={2022}
-                  pick={(id) => {
-                    layer(0);
-                    setYear(2022);
-                    pick(id);
-                  }}
-                />
-              ) : (
-                <div className="loading">Loading Earth…</div>
-              )}
-            </section>
+              <div className="portfolioPrints" aria-hidden="true">
+                {home &&
+                  ready &&
+                  ["BRA", "JPN", "IND"].map((id) => (
+                    <img
+                      width="420"
+                      height="525"
+                      loading="lazy"
+                      decoding="async"
+                      key={id}
+                      src={base + "/prints/" + id + ".webp"}
+                      alt=""
+                    />
+                  ))}
+              </div>
+            </a>
             <a className="vizLead" href="#Visuals">
               <div>
                 <small>THE DATA COLLECTION &nbsp; / &nbsp; 32 MEASURES</small>
@@ -404,6 +451,14 @@ export default function Page() {
             ))}
           </div>
         )}
+        {path === "Portraits" && catalog && (
+          <Portraits
+            key={query}
+            query={query}
+            catalog={catalog}
+            open={opening}
+          />
+        )}
         {change && catalog && (
           <Change key={query} catalog={catalog} query={query} />
         )}
@@ -482,6 +537,18 @@ export default function Page() {
                 <div className="row">
                   <a className="cta" href="#Compare">
                     Compare places ↗
+                  </a>
+                  <a
+                    href={printLink({
+                      ...initial,
+                      place: selected,
+                      year,
+                      set: collections.findIndex((group) =>
+                        group.items.includes(n),
+                      ),
+                    })}
+                  >
+                    Create a portrait ↗
                   </a>
                   <a href={changeLink(catalog.indicators[n].code, [selected])}>
                     Then &amp; now ↗
@@ -776,6 +843,25 @@ export default function Page() {
                   and economies without an observation that year. Equal values
                   share a rank and the next rank skips the tie. Regional groups
                   follow the current catalogue even for historical years.
+                </p>
+                <h3>Globe and country portraits</h3>
+                <p>
+                  The <a href="#Home">opening globe</a> groups population shares
+                  into five fixed bands, with breaks at 20, 40, 60 and 80
+                  percent. An exact break starts the higher band. The World
+                  readout is the published aggregate. The moving arcs are
+                  illustrative. The explorer uses annual fifths of reporting
+                  economies and excludes World when setting thresholds.
+                </p>
+                <p>
+                  <a href="#Portraits">Portraits</a> combine four series for one
+                  place. Each line spans 1960 to the selected year on its own
+                  vertical scale. An isolated point has no displayed value in
+                  either adjacent year. We leave gaps for missing or withheld
+                  readings. The centre marker uses the supplied capital
+                  coordinates. Without those coordinates we centre on the mapped
+                  shape where available. Every print uses the current boundary
+                  file, including prints for earlier years.
                 </p>
                 <h3>Then &amp; now</h3>
                 <p>

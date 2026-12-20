@@ -225,3 +225,100 @@ it("identifies an advisory without exporting a flagged change", () => {
   expect(changeCSV(release, table, s)).toContain('"VEN","2016","","flagged"');
   expect(raw.VEN[56]).toBe(1001);
 });
+
+import { indexEntries, matches } from "./app/searchIndex";
+import { frontColors } from "./app/globeDraw";
+import {
+  collections,
+  initial,
+  readPlate,
+  printLink,
+  sheetRows,
+} from "./app/portrait";
+import internetRelease from "./public/data/IT.NET.USER.ZS.json";
+import researchRelease from "./public/data/GB.XPD.RSDV.GD.ZS.json";
+
+// Build small records from the committed snapshot. CI runs unit tests before the export.
+function record(code: string, index: number, values: (number | null)[]) {
+  return {
+    code,
+    values: Object.fromEntries(
+      catalog.indicators.map((m, i) => [
+        m.code,
+        Object.fromEntries(
+          values.map((value, j) => [1960 + j, i === index ? value : null]),
+        ),
+      ]),
+    ),
+  };
+}
+const india = record("IND", 0, internetRelease.IND);
+const venezuela = record("VEN", 3, researchRelease.VEN);
+
+it("keeps the cover atlas on fixed bounds and excludes World from explorer fifths", () => {
+  const data = {
+    A: [0, 0],
+    B: [20, 10],
+    C: [60, 20],
+    D: [100, 30],
+    WLD: [88, 90],
+    E: [40, 40],
+    M: [null, null],
+  };
+  const { colors } = bands(data, 1960, true);
+  expect(colors.get("A")).toEqual(frontColors[0]);
+  expect(colors.get("B")).toEqual(frontColors[1]);
+  expect(colors.get("E")).toEqual(frontColors[2]);
+  expect(colors.get("C")).toEqual(frontColors[3]);
+  expect(colors.get("D")).toEqual(frontColors[4]);
+  expect(colors.has("M")).toBe(false);
+  expect(bands(data, 1961).breaks).toEqual([10, 20, 30, 40]);
+});
+it("matches codes, capital cities, historical objects and accents", () => {
+  const list = indexEntries(catalog);
+  expect(matches(list, "JPN")[0].place).toBe("JPN");
+  expect(matches(list, "New Delhi")[0].place).toBe("IND");
+  expect(matches(list, "Cote d'Ivoire")[0].place).toBe("CIV");
+  expect(matches(list, "IT.NET.USER.ZS")[0].measure).toBe(0);
+  expect(matches(list, "Bihari").some((x) => x.href.startsWith("#Event"))).toBe(
+    true,
+  );
+  expect(matches(list, "[<>]")).toEqual([]);
+});
+it("round trips links and binds every portrait series exactly once", () => {
+  const requested = { place: "TUV", year: 1960, set: 5, style: 2 };
+  expect(collections.flatMap((c) => c.items).sort((a, b) => a - b)).toEqual(
+    labels.map((_, i) => i),
+  );
+  expect(readPlate(catalog, printLink(requested).split("?")[1])).toEqual(
+    requested,
+  );
+  for (const bad of [
+    "place=bogus",
+    "place=__proto__",
+    "style=-1",
+    "year=1964.1",
+    "year=2040",
+    "set=8",
+    "set=abc",
+  ]) {
+    expect(readPlate(catalog, bad)).toBeNull();
+  }
+});
+it("ends the print at its stated year without substituting, bridging or leaking other observations", () => {
+  const india1991 = sheetRows(catalog, india, { ...initial, year: 1991 })[0];
+  expect(india1991.history.slice(-2)).toEqual([0, null]);
+  expect(india1991.history).toHaveLength(32);
+  expect(india1991.display).toBe("No data");
+  const flagged = sheetRows(catalog, venezuela, {
+    ...initial,
+    place: "VEN",
+    year: 2008,
+    set: 6,
+  })[2];
+  expect(flagged.display).toBe("Withheld");
+  expect(flagged.history.slice(-4)).toEqual([null, null, null, null]);
+  expect(() =>
+    sheetRows(catalog, india, { ...initial, place: "BRA" }),
+  ).toThrow();
+});

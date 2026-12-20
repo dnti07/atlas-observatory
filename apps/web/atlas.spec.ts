@@ -572,3 +572,110 @@ test("Then and now recovers from invalid links and labels missing and withheld y
   await page.getByRole("button", { name: "+ Add place" }).click();
   await expect(page.locator(".changePlace")).toHaveCount(2);
 });
+
+test("A single key opens the index and follows a country, a series and a manuscript", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./#Home", { waitUntil: "networkidle" });
+  await page.keyboard.press("Control+k");
+  const field = page.getByRole("searchbox", {
+    name: "Find a place, indicator or story",
+  });
+  await expect(field).toBeFocused();
+  await field.fill("New Delhi");
+  await expect(page.locator(".results a").first()).toContainText("India");
+  await field.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Country", { exact: true })).toHaveValue("IND");
+  await page.getByRole("button", { name: "Search ATLAS" }).click();
+  await field.fill("SP.DYN.LE00.IN");
+  await expect(page.locator(".results a").first()).toContainText(
+    "Life expectancy",
+  );
+  await field.press("Enter");
+  await expect(page.getByLabel("Indicator", { exact: true })).toHaveValue("2");
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await page.getByRole("button", { name: "Search ATLAS" }).click();
+  await field.fill("Bihari");
+  await page.locator(".results a").first().click();
+  await expect(page.locator(".event")).toContainText(
+    "Two languages on one page",
+  );
+  await page.keyboard.press("/");
+  await field.fill("xxxxqqqq");
+  await expect(page.locator(".results")).toContainText("Try a country code");
+  await field.press("Escape");
+  await expect(page.locator(".atlasIndex")).toHaveCount(0);
+});
+
+test("The opening globe replays one fixed measure and hands the year to its profile", async ({
+  page,
+}) => {
+  await page.goto("./", { waitUntil: "networkidle" });
+  await expect(page.locator(".worldShare")).toContainText("67.5%");
+  await page.getByLabel("On the globe").selectOption("1");
+  await page.getByLabel("Globe year").press("End");
+  await expect(page.locator(".frontWave strong")).toHaveText("2024");
+  await page.getByLabel("Play globe timeline").click();
+  await expect(page.locator(".frontWave strong")).toHaveText(/199[0-9]/);
+  await page.getByLabel("Pause globe timeline").click();
+  await page.getByLabel("Globe year").press("End");
+  await page.locator(".worldShare").click();
+  await expect(page.getByLabel("Country", { exact: true })).toHaveValue("WLD");
+  await expect(page.getByLabel("Indicator", { exact: true })).toHaveValue("1");
+  await expect(page.locator(".slider strong")).toHaveText("2024");
+});
+test("Portrait selections survive a reload and download an attributed full resolution print", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 840 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./#Portraits", { waitUntil: "networkidle" });
+  const art = page.locator(".printFrame canvas");
+  await expect(art).toBeVisible();
+  await expect(page.locator(".pressEvidence strong").first()).toHaveText(
+    "55.9",
+  );
+  await page.getByLabel("Portrait place").selectOption("VEN");
+  await page.getByLabel("Portrait collection").selectOption("6");
+  await page.getByRole("button", { name: "Garnet" }).click();
+  await page.getByLabel("Portrait year").fill("2006");
+  await expect(page).toHaveURL(
+    /#Portraits\?place=VEN&year=2006&set=6&style=2$/,
+  );
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.locator(".pressEvidence strong").nth(2)).toHaveText(
+    "Withheld",
+  );
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save PNG" }).click();
+  const d = await download;
+  expect(d.suggestedFilename()).toBe("ATLAS-VEN-2006-7-Garnet.png");
+  const png = await (await import("node:fs/promises")).readFile(await d.path());
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([2000, 2500]);
+  expect(png.byteLength).toBeGreaterThan(120000);
+  await page.getByLabel("Portrait place").selectOption("TUV");
+  await expect(art).toHaveAttribute("aria-label", /Tuvalu/);
+  await page.getByLabel("Portrait year").press("Home");
+  await expect(page.locator(".pressEvidence strong").nth(2)).toHaveText(
+    "No data",
+  );
+  await expect(page.locator(".printFrame canvas")).toBeVisible();
+  for (const mode of ["dark", "light"]) {
+    if (mode === "light") await page.getByLabel("Switch theme").click();
+    const issues = (await new AxeBuilder({ page }).analyze()).violations.filter(
+      (v) => ["critical", "serious"].includes(v.impact || ""),
+    );
+    expect(issues.map((v) => [v.id, v.nodes[0].target])).toEqual([]);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+  await page.getByRole("button", { name: "Explore series" }).nth(2).click();
+  await expect(page.getByLabel("Country", { exact: true })).toHaveValue("TUV");
+  await expect(page.getByLabel("Indicator", { exact: true })).toHaveValue("3");
+  await expect(page.locator(".slider strong")).toHaveText("1960");
+});

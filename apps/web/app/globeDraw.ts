@@ -46,9 +46,26 @@ export const getGlobe = () =>
     pending = undefined;
     throw error;
   }));
-export function bands(data: Data, year: number) {
-  const values = Object.values(data)
-    .flatMap((v) => v[year - 1960] ?? [])
+export const frontColors = [
+  "#204069",
+  "#366e96",
+  "#69abc0",
+  "#badae0",
+  "#f2d49c",
+];
+export function bands(data: Data, year: number, absolute = false) {
+  if (absolute) {
+    const breaks = [20, 40, 60, 80],
+      colors = new Map<string, string>();
+    for (const [key, series] of Object.entries(data)) {
+      const value = series[year - 1960];
+      if (value != null)
+        colors.set(key, frontColors[breaks.filter((n) => value >= n).length]);
+    }
+    return { breaks, colors };
+  }
+  const values = Object.entries(data)
+    .flatMap(([k, v]) => (k === "WLD" ? [] : (v[year - 1960] ?? [])))
     .sort((a, b) => a - b);
   const breaks = values.length
     ? [0.2, 0.4, 0.6, 0.8].map((q) => values[Math.floor(values.length * q)])
@@ -67,6 +84,7 @@ export function draw(
   colors: Map<string, string>,
   moving: boolean,
   active?: string,
+  hero = false,
 ) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -80,7 +98,11 @@ export function draw(
   ctx.save();
   ctx.beginPath();
   ctx.arc(350, 350, r, 0, Math.PI * 2);
-  ctx.fillStyle = "#0e1a26";
+  const ocean = ctx.createRadialGradient(250, 212, 4, 350, 350, r);
+  ocean.addColorStop(0, "#214460");
+  ocean.addColorStop(0.78, "#0c263d");
+  ocean.addColorStop(1, "#071526");
+  ctx.fillStyle = hero ? ocean : "#0e1a26";
   ctx.fill();
   ctx.clip();
   ctx.beginPath();
@@ -88,7 +110,7 @@ export function draw(
   ctx.strokeStyle = "#a3b9b94f";
   ctx.lineWidth = 0.65;
   ctx.stroke();
-  ctx.strokeStyle = "#191916";
+  ctx.strokeStyle = hero ? "#112339" : "#191916";
   ctx.lineWidth = 0.55;
   for (const f of moving ? land.coarse : land.fine) {
     const id = f.properties?.code;
@@ -99,11 +121,26 @@ export function draw(
     ctx.fill();
     ctx.stroke();
   }
+  if (hero && !moving) {
+    // Fine parallel marks recall an engraved globe. They never encode values.
+    ctx.save();
+    ctx.globalAlpha = 0.12;
+    ctx.beginPath();
+    for (let x = -700; x < 1400; x += 4) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x - 620, 700);
+    }
+    ctx.strokeStyle = "#102538";
+    ctx.lineWidth = 0.85;
+    ctx.stroke();
+    ctx.restore();
+  }
   const shade = ctx.createRadialGradient(242, 194, 14, 350, 350, r);
   shade.addColorStop(0, "#fff3d52c");
   shade.addColorStop(0.45, "#ffffff00");
   shade.addColorStop(0.81, "#07112236");
-  shade.addColorStop(0.965, "#0614268a");
+  shade.addColorStop(0.935, hero ? "#020c247e" : "#0614268a");
+  if (hero) shade.addColorStop(0.986, "#57b3ef50");
   shade.addColorStop(1, "#bfe8ffb0");
   ctx.fillStyle = shade;
   ctx.fillRect(0, 0, 700, 700);

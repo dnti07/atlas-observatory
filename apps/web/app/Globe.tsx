@@ -42,7 +42,10 @@ export default function Globe({
     .translate([350, 350])
     .scale(316 * zoom)
     .rotate([-lon, -lat]);
-  const { colors, breaks } = useMemo(() => bands(data, year), [data, year]);
+  const { colors, breaks } = useMemo(
+    () => bands(data, year, hero),
+    [data, year, hero],
+  );
   function stop() {
     cancelAnimationFrame(task.current);
     move(false);
@@ -99,8 +102,8 @@ export default function Globe({
   }, [active, catalog]);
   useLayoutEffect(() => {
     if (land && canvas.current)
-      draw(canvas.current, land, projection, colors, moving, active);
-  }, [land, view, moving, colors, active]);
+      draw(canvas.current, land, projection, colors, moving, active, hero);
+  }, [land, view, moving, colors, active, hero]);
   const targetZoom = useRef(1);
   function magnify(by: number) {
     const next = (targetZoom.current = clamp(targetZoom.current + by, 1, 5));
@@ -164,21 +167,24 @@ export default function Globe({
       className={hero ? "planet celestial" : "planet"}
     >
       {hero && (
-        <svg
-          viewBox="-350 -350 700 700"
-          className="bezel"
-          aria-hidden="true"
-          fill="none"
-          stroke="currentColor"
-        >
-          <circle r="328" opacity=".55" />
-          <circle r="342" opacity=".3" />
-          <path d={bezel} />
-          <g className="needle">
-            <path d="M0 -350L5 -337 0 -341 -5 -337Z" fill="currentColor" />
-            <path d="M0 350L5 337 0 341 -5 337Z" />
-          </g>
-        </svg>
+        <div className="rim">
+          <svg
+            viewBox="-350 -350 700 700"
+            className="bezel"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+          >
+            <circle r="318.5" opacity=".7" />
+            <circle r="328" opacity=".55" />
+            <circle r="342" opacity=".3" />
+            <path d={bezel} />
+            <g className="needle">
+              <path d="M0 -350L5 -337 0 -341 -5 -337Z" fill="currentColor" />
+              <path d="M0 350L5 337 0 341 -5 337Z" />
+            </g>
+          </svg>
+        </div>
       )}
       {shape && (
         <svg
@@ -226,8 +232,8 @@ export default function Globe({
                   <g opacity={fade}>
                     <path
                       d={d}
-                      stroke="#fff1c6"
-                      opacity=".58"
+                      stroke="#ffe2ad"
+                      opacity=".78"
                       strokeWidth="1.2"
                     />
                     <path
@@ -240,7 +246,8 @@ export default function Globe({
                       style={{ animationDelay: -i * 0.81 + "s" }}
                     />
                   </g>{" "}
-                  <circle cx={x} cy={y} r="7" fill="#f9d38b" opacity=".26" />
+                  <circle cx={x} cy={y} r="10" fill="#f9d38b" opacity=".23" />
+                  <circle cx={x} cy={y} r="6" stroke="#ffeabe" opacity=".75" />
                   <circle cx={x} cy={y} r="3" fill="#fff4bd" />
                 </g>
               );
@@ -387,7 +394,7 @@ export default function Globe({
               fmt(data[hover]?.[year - 1960]) +
               (hero && data[hover]?.[year - 1960] != null ? "%" : "")
             : hero
-              ? "Internet use · " + year + " / Illustrative arcs"
+              ? "Drag to rotate · Select a country · Illustrative arcs"
               : "Drag to rotate · Select a country"}
       </small>
       {!hero && (

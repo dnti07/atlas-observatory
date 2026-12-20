@@ -43,3 +43,11 @@ Visuals.tsx loads on demand. Relationships reads two indicator files, Rankings r
 The Then & Now route uses source codes and calendar years in the URL fragment. A selection accepts one to four unique catalogue codes and two ordered dates within the indicator’s publication window. A malformed link opens a recovery action. Edits replace the current history entry so changing a selection does not fill browser history. No server-side storage or account is needed.
 
 The display and export paths share a single data transformation. Endpoint subtraction uses source precision. Percentages produce differences in percentage points. The renderer fixes the scale across all selected observations, breaks lines at gaps and preserves isolated points. Playback changes the visible year while export always covers the full selected period. The annual comparison CSV includes a status per year and writes the derived change only on each final row. Original source downloads remain unmodified.
+
+## ADR 006 · Printable country portraits and a fixed opening scale
+
+The print room uses an economy file that already contains 32 series. Loading this route requests the directory, geography and one economy file. A print groups four measures. The selection is a validated URL fragment, so it works with the static export and requires no account or server-side image service. The canvas holds a reusable map layer for the selected place and paper. A year change redraws only the text and histories over it. The accessible HTML exposes the same readings, units, definitions, limits and links.
+
+The mark on the globe denotes a capital where the source provides coordinates. Countries with an outline but no capital point use the shape centroid. Without either location the print explicitly says that no locator is available. A present-day outline cannot reconstruct territorial changes. A static print records indicator codes, WDI licence and retrieval date. Links follow the deployed snapshot.
+
+A year slider on the opening globe needs a stable key. Four population shares use fixed 20-point intervals, with a value on a boundary assigned to the upper category. The explorer retains its relative bands for other units. The World aggregate can be inspected separately and is excluded from the explorer's threshold calculation.
