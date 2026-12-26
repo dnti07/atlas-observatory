@@ -1,5 +1,7 @@
 # ATLAS — The World, Explained.
 
+**[How the code works](CODE_GUIDE.md)** · Trace a map click, an annual observation and the rules for missing data.
+
 **Understand more. See further.** An independent open-source observatory founded by **Mohammad Hammad Faridi**.
 
 [Explore the observatory](https://dnti07.github.io/atlas-observatory/) · [Compare places](https://dnti07.github.io/atlas-observatory/#Compare) · [Download data](https://dnti07.github.io/atlas-observatory/#Data) · [Methods](https://dnti07.github.io/atlas-observatory/#Methods)
